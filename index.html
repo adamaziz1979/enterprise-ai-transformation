@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Key concepts from the Microsoft AI Transformation Leader (AB-731) certificate, one chapter per module.">
+<title>Enterprise AI Transformation</title>
+<style>
+:root{
+  --bg:#f5f8fc;--card:#ffffff;--text:#121a24;--muted:#556273;--line:#dbe3ee;--accent:#1f64c8;--accent-soft:#e6effb;
+  --c1:#93bdf2;--c2:#6aa3ec;--c3:#3b82e6;--c4:#1f64c8;--c5:#0f3f80;
+  --on1:#121a24;--on2:#121a24;--on3:#ffffff;--on4:#ffffff;--on5:#ffffff;
+  --ok:#1f64c8;--prevent:#b42318;--defer:#556273;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0c121a;--card:#141c27;--text:#e8edf3;--muted:#94a1b2;--line:#243042;--accent:#4f9dff;--accent-soft:#16263d;
+    --c1:#225fb0;--c2:#2f7de0;--c3:#4f9dff;--c4:#8ec0ff;--c5:#bcd9ff;
+    --on1:#ffffff;--on2:#ffffff;--on3:#0c121a;--on4:#0c121a;--on5:#0c121a;
+    --ok:#8ec0ff;--prevent:#ff8a80;--defer:#94a1b2;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0c121a;--card:#141c27;--text:#e8edf3;--muted:#94a1b2;--line:#243042;--accent:#4f9dff;--accent-soft:#16263d;
+  --c1:#225fb0;--c2:#2f7de0;--c3:#4f9dff;--c4:#8ec0ff;--c5:#bcd9ff;
+  --on1:#ffffff;--on2:#ffffff;--on3:#0c121a;--on4:#0c121a;--on5:#0c121a;
+  --ok:#8ec0ff;--prevent:#ff8a80;--defer:#94a1b2;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.content{max-width:1080px;margin:0 auto;padding:40px 36px 64px;min-width:0}
+a{color:var(--accent)}
+.muted{color:var(--muted)}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:var(--card);padding:10px;z-index:9}
+
+/* Header */
+header.top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+.eyebrow{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+h1{font-size:2.1rem;line-height:1.15;margin:0 0 12px}
+.lead{font-size:1.1rem;max-width:68ch;margin:0 0 18px}
+.quote{border-left:4px solid var(--accent);background:var(--accent-soft);padding:12px 16px;border-radius:0 10px 10px 0;margin:0;max-width:68ch;font-size:1.15rem;font-style:italic}
+.quote cite{display:block;font-style:normal;font-size:.85rem;color:var(--muted);margin-top:4px}
+.btn{min-height:44px;min-width:44px;padding:8px 14px;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;font:inherit;cursor:pointer}
+.btn:focus-visible,summary:focus-visible,.step:focus-visible,label:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+
+nav.toc{margin:28px 0 8px;display:flex;flex-wrap:wrap;gap:8px}
+nav.toc a{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--text);text-decoration:none;font-size:.92rem}
+
+/* Sections */
+details.sec{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-top:36px;padding:0 28px}
+details.sec>summary{list-style:none;cursor:pointer;padding:24px 0;display:flex;justify-content:space-between;align-items:baseline;gap:12px;min-height:44px}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary h3{margin:0;font-size:1.35rem}
+details.sec>summary .sum{color:var(--muted);font-size:.92rem}
+details.sec>summary::after{content:"+";font-size:1.4rem;color:var(--muted)}
+details.sec[open]>summary::after{content:"\2212"}
+.body{padding-bottom:28px}
+.totop{display:flex;justify-content:flex-end;align-items:center;min-height:44px;font-size:.85rem;color:var(--muted);margin:8px 0 4px}
+
+/* Staircase of flip cards */
+.stairs{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;align-items:end;height:480px;margin-top:4px}
+.step{border:0;padding:0;background:none;cursor:pointer;font:inherit;color:inherit;text-align:left;perspective:1200px;border-radius:12px 12px 4px 4px;
+  transition:transform .15s ease}
+.step:hover{transform:translateY(-3px)}
+.flip{display:grid;height:100%;transform-style:preserve-3d;transition:transform .55s ease}
+.step[aria-pressed="true"] .flip{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:12px 12px 4px 4px;padding:14px 14px 12px;
+  display:flex;flex-direction:column;gap:6px;overflow:hidden}
+.back{transform:rotateY(180deg)}
+.face .lv{font-size:.8rem;font-weight:700;letter-spacing:.06em}
+.face .nm{font-weight:700;font-size:1.05rem;line-height:1.2}
+.face .sub{font-size:.88rem;line-height:1.35;opacity:.9}
+.face .hint{margin-top:auto;font-size:.78rem;opacity:.8;display:flex;align-items:center;gap:6px}
+.back .def{font-size:.9rem;line-height:1.4;margin:0}
+.back .ex{font-size:.82rem;line-height:1.4;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,.14);margin:0}
+.step.s1{height:42%}.step.s2{height:56%}.step.s3{height:71%}.step.s4{height:86%}.step.s5{height:100%}
+.s1{background:var(--c1);color:var(--on1)}.s2{background:var(--c2);color:var(--on2)}.s3{background:var(--c3);color:var(--on3)}
+.s4{background:var(--c4);color:var(--on4)}.s5{background:var(--c5);color:var(--on5)}
+.stairs .step{background:none}
+.step.s1 .face{background:var(--c1);color:var(--on1)}.step.s2 .face{background:var(--c2);color:var(--on2)}
+.step.s3 .face{background:var(--c3);color:var(--on3)}.step.s4 .face{background:var(--c4);color:var(--on4)}
+.step.s5 .face{background:var(--c5);color:var(--on5)}
+.axis{display:flex;justify-content:space-between;color:var(--muted);font-size:.85rem;margin-top:8px;border-top:1px solid var(--line);padding-top:8px}
+.flipall{margin-top:16px}
+
+/* Case studies */
+.note{margin-top:0;max-width:72ch;font-size:.92rem}
+.ctabs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 20px}
+.ctab{min-height:44px;display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--text);font:inherit;font-size:.92rem;cursor:pointer}
+.ctab[aria-selected="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);font-weight:700}
+.ctab:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.lvb{display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:32px;border-radius:999px;font-weight:700;font-size:.8rem}
+.lvb.big{min-width:52px;height:52px;font-size:1.05rem;border-radius:14px}
+.chead{display:flex;gap:14px;align-items:center;margin-bottom:8px}
+.chead h4{margin:0;font-size:1.25rem}.chead p{margin:2px 0 0;font-size:.92rem}
+.cpanel h5{margin:22px 0 10px;font-size:.85rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.dscore{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.dscore li{border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px;border-top-width:4px}
+.dscore .dn{font-size:.88rem;color:var(--muted)}
+.badge{align-self:flex-start;font-size:.78rem;font-weight:700;padding:2px 10px;border-radius:999px;border:1.5px solid currentColor}
+.st-strong{border-top-color:var(--ok)!important}.st-strong .badge{color:var(--ok)}
+.st-partial{border-top-color:var(--c2)!important}.st-partial .badge{color:var(--defer)}
+.st-gap{border-top-color:var(--prevent)!important}.st-gap .badge{color:var(--prevent)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.pts{margin:0;padding-left:20px}.pts li{margin:6px 0}
+.nextbox{background:var(--accent-soft);border-radius:12px;padding:2px 18px 14px}
+
+/* Further reading */
+.reads{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.read{border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:2px}
+.read h4{margin:6px 0 2px;font-size:1.02rem;line-height:1.35}
+.read h4 a{color:var(--text);text-decoration-color:var(--accent);text-underline-offset:3px}
+.read h4 a:hover{color:var(--accent)}
+.read p{margin:6px 0 0;font-size:.92rem}
+.rmeta{color:var(--muted);font-size:.85rem!important}
+.rtag{align-self:flex-start;font-size:.75rem;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* Dimensions */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.dim{border:1px solid var(--line);border-radius:12px;padding:20px 22px;border-top:4px solid var(--accent)}
+.dim h4{margin:0 0 10px;font-size:1.05rem;display:flex;gap:10px;align-items:center}
+.dim .ic{width:28px;height:28px;flex:none}
+.dim ul{margin:0;padding-left:20px}
+.dim li{margin:4px 0}
+
+/* Matrix */
+.appetite{display:grid;grid-template-columns:120px repeat(3,1fr);gap:10px}
+.mx-h{padding:12px 14px;border-radius:10px;background:var(--accent-soft)}
+.mx-h b{display:block}
+.mx-h span{font-size:.88rem;color:var(--muted)}
+.mx-l{padding:12px 14px;border-radius:10px;font-weight:700;display:flex;align-items:center}
+.mx-c{padding:12px 14px;border-radius:10px;border:1px solid var(--line);min-height:64px;font-size:.92rem}
+.mx-c.empty{border-style:dashed;color:var(--muted);font-size:.85rem;display:flex;align-items:center}
+.tag{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:2px 8px;border-radius:999px;margin-right:6px;border:1.5px solid currentColor}
+.t-auth{color:var(--ok)}.t-def{color:var(--defer)}.t-prev{color:var(--prevent)}
+.act{margin:4px 0;display:flex;gap:6px;align-items:baseline}
+.act .tag{flex:none}
+.key{display:flex;flex-wrap:wrap;gap:16px;margin-top:14px;font-size:.88rem;color:var(--muted)}
+.mx-cards{display:none}
+
+/* Checklist */
+.check{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.check label{display:flex;gap:14px;align-items:center;min-height:56px;padding:12px 16px;border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.check input{width:24px;height:24px;accent-color:var(--accent);flex:none}
+.check b{min-width:84px}
+.check input:checked~span{color:var(--muted);text-decoration:line-through}
+.progress{margin-top:12px;font-size:.92rem;color:var(--muted)}
+
+/* Glossary */
+dl.terms{margin:0;display:grid;grid-template-columns:240px 1fr;gap:0}
+dl.terms dt,dl.terms dd{padding:12px 0;border-top:1px solid var(--line);margin:0}
+dl.terms dt{font-weight:700;padding-right:16px}
+
+footer{margin-top:40px;font-size:.85rem;color:var(--muted)}
+
+/* Phone */
+@media (max-width:767px), (max-height:540px) and (orientation:landscape){
+  .content{padding:20px 16px 48px}
+  h1{font-size:1.6rem}
+  details.sec{padding:0 16px;margin-top:20px}
+  details.sec>summary{flex-direction:column;align-items:flex-start;gap:2px;position:relative;padding-right:28px}
+  details.sec>summary::after{position:absolute;right:0;top:22px}
+  .stairs{grid-template-columns:1fr;height:auto;gap:8px}
+  .step{height:auto!important;min-height:52px}
+  .step.s1{margin-right:32%}.step.s2{margin-right:24%}.step.s3{margin-right:16%}.step.s4{margin-right:8%}
+  .face{border-radius:10px}
+  .stairs{display:flex;flex-direction:column-reverse;align-items:stretch}
+  .axis{display:none}
+  .grid2{grid-template-columns:1fr}
+  .reads{grid-template-columns:1fr}
+  .dscore{grid-template-columns:1fr 1fr}
+  .cols{grid-template-columns:1fr;gap:4px}
+  .ctab{flex:1 1 calc(50% - 8px)}
+  .appetite{display:none}
+  .mx-cards{display:grid;gap:12px}
+  .mx-card{border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .mx-card h4{margin:0 0 8px;font-size:1rem}
+  .mx-card .row{padding:8px 0;border-top:1px solid var(--line);font-size:.92rem}
+  .mx-card .row b{display:block;font-size:.85rem;color:var(--muted)}
+  .check label{flex-wrap:wrap;row-gap:4px}
+  .check span{flex-basis:100%;padding-left:38px}
+  dl.terms{grid-template-columns:1fr}
+  dl.terms dd{border-top:0;padding-top:0}
+}
+@media print{details.sec>summary::after,.btn,nav.toc{display:none}}
+
+/* Layout with chapter list */
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;overflow-y:auto;border-right:1px solid var(--line);background:var(--card);padding:28px 20px;display:flex;flex-direction:column;gap:18px}
+.brand{font-weight:800;font-size:1.05rem;line-height:1.25;margin:0;color:var(--text);text-decoration:none}
+.brand small{display:block;font-weight:500;font-size:.8rem;color:var(--muted);margin-top:4px}
+.chapters,.subs{list-style:none;margin:0;padding:0}
+.chapters>li{margin-bottom:10px}
+.chl{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:10px;text-decoration:none;color:var(--text);min-height:44px}
+.chl .n{font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.chl .t{font-weight:700;line-height:1.3}
+.chl[aria-current="true"]{background:var(--accent-soft)}
+.subs{margin:4px 0 0 12px;border-left:2px solid var(--line)}
+.subs a{display:flex;align-items:center;min-height:40px;padding:4px 12px;color:var(--muted);text-decoration:none;font-size:.9rem;margin-left:-2px;border-left:2px solid transparent}
+.subs a:hover{color:var(--text)}
+.subs a[aria-current="true"]{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.side .later{font-size:.82rem;color:var(--muted);margin:0;padding:10px 12px;border:1px dashed var(--line);border-radius:10px}
+.side .btn{margin-top:auto;align-self:flex-start}
+.pagehead{margin-bottom:28px;padding-bottom:24px;border-bottom:1px solid var(--line)}
+.pagehead h1{font-size:2.3rem}
+.chapter{scroll-margin-top:16px}
+.chhead h2{font-size:1.9rem;line-height:1.2;margin:0 0 12px}
+.chhead{margin-bottom:8px}
+.chsource{margin-top:28px;font-size:.85rem;color:var(--muted)}
+details.sec{scroll-margin-top:16px}
+.topbar{display:none}
+.scrim{display:none}
+@media (max-width:767px), (max-height:540px) and (orientation:landscape){
+  .layout{display:block}
+  .topbar{display:flex;position:sticky;top:0;z-index:20;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top));background:var(--card);border-bottom:1px solid var(--line)}
+  .topbar .ttl{font-weight:700;font-size:.85rem;line-height:1.2;flex:1;text-align:center}
+  .topbar .btn{white-space:nowrap;padding:8px 10px;font-size:.9rem}
+  .side{position:fixed;z-index:40;left:0;top:0;bottom:0;width:min(86vw,320px);height:auto;transform:translateX(-105%);transition:transform .25s ease;box-shadow:0 0 40px rgba(0,0,0,.35)}
+  .side.open{transform:none}
+  .side .btn.theme{display:none}
+  .scrim.show{display:block;position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.45)}
+  details.sec,.chapter{scroll-margin-top:72px}
+  .pagehead h1{font-size:1.7rem}
+  .chhead h2{font-size:1.45rem}
+}
+@media print{.side,.topbar{display:none}.layout{display:block}}
+</style>
+</head>
+<body>
+<a class="skip" href="#ch1">Skip to chapter 1</a>
+<div class="topbar">
+  <button class="btn" id="menu" type="button" aria-controls="side" aria-expanded="false">☰ Chapters</button>
+  <span class="ttl">Enterprise AI Transformation</span>
+  <button class="btn theme" type="button" aria-label="Switch light or dark theme">Theme: Auto</button>
+</div>
+<div class="scrim" id="scrim"></div>
+<div class="layout">
+<aside class="side" id="side" aria-label="Chapter list">
+  <a class="brand" href="#top">Enterprise AI Transformation<small>AB-731 key concepts</small></a>
+  <nav aria-label="Chapters">
+    <ol class="chapters">
+      <li><a class="chl" href="#ch1" aria-current="true"><span class="n">Chapter 1</span><span class="t">The Five-Level AI Maturity Model</span></a>
+        <ol class="subs"><li><a href="#ch1-levels">Five levels</a></li><li><a href="#ch1-cases">Case studies</a></li><li><a href="#ch1-dimensions">Four dimensions</a></li><li><a href="#ch1-matrix">Authorise, Defer, Prevent</a></li><li><a href="#ch1-checklist">Before you execute</a></li><li><a href="#ch1-terms">Key terms</a></li><li><a href="#ch1-reading">Further reading</a></li></ol>
+      </li>
+    </ol>
+  </nav>
+  <p class="later">More chapters are added as the course progresses.</p>
+  <button class="btn theme" type="button" aria-label="Switch light or dark theme">Theme: Auto</button>
+</aside>
+<div class="content" id="top">
+<header class="pagehead">
+  <p class="eyebrow">Microsoft AI Transformation Leader (AB-731) Professional Certificate</p>
+  <h1>Enterprise AI Transformation</h1>
+  <p class="lead">Key concepts from the course, one chapter per module.</p>
+</header>
+<main>
+<section class="chapter" id="ch1" aria-labelledby="ch1-title">
+  <header class="chhead">
+    <p class="eyebrow">Chapter 1 · Course 1: AI Strategy and Transformation Planning · Module 1 · Learned 4 Dec 2026</p>
+    <h2 id="ch1-title">The Five-Level AI Maturity Model</h2>
+    <p class="lead">The vital AI question is readiness, not ambition. Find your level, diagnose it across four dimensions, then calibrate with risk appetite before any investment.</p>
+    <blockquote class="quote">"Are we prepared, or just ambitious?"<cite>Course</cite></blockquote>
+  </header>
+
+<!-- 1. Five levels -->
+<details class="sec" id="ch1-levels" open>
+  <summary><h3>Five levels: from experiments to AI-native</h3><span class="sum">Tap a card to turn it over</span></summary>
+  <div class="body">
+    <div class="stairs" role="group" aria-label="The five maturity levels, as turn-over cards">
+      <button class="step s1" type="button" aria-pressed="false">
+        <span class="flip">
+          <span class="face front" aria-hidden="false"><span class="lv">L1</span><span class="nm">Isolated experiments</span><span class="sub">Shadow AI, ad-hoc pilots</span><span class="hint"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg>Tap to turn over</span></span>
+          <span class="face back" aria-hidden="true"><span class="lv">L1 · Isolated experiments</span><span class="def">Ad-hoc, uncoordinated pilots and shadow AI. Decisions are tactical, not strategic.</span><span class="hint"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg>Tap to turn back</span></span>
+        </span>
+      </button>
+      <button class="step s2" type="button" aria-pressed="false">
+        <span class="flip">
+          <span class="face front" aria-hidden="false"><span class="lv">L2</span><span class="nm">Managed</span><span class="sub">Data governance foundations</span><span class="hint"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg>Tap to turn over</span></span>
+          <span class="face back" aria-hidden="true"><span class="lv">L2 · Managed</span><span class="def">Building foundations: data governance such as Microsoft Purview, with labels on at least 60% of critical business data.</span><span class="hint"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg>Tap to turn back</span></span>
+        </span>
+      </button>
+      <button class="step s3" type="button" aria-pressed="false">
+        <span class="flip">
+          <span class="face front" aria-hidden="false"><span class="lv">L3</span><span class="nm">Integrated</span><span class="sub">AI in governed team workflows</span><span class="hint"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg>Tap to turn over</span></span>
+          <span class="face back" aria-hidden="true"><span class="lv">L3 · Integrated</span><span class="def">AI formally built into the workflows of specific, highly governed teams, for example Copilot for one well-governed unit.</span><span class="hint"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg>Tap to turn back</span></span>
+        </span>
+      </button>
+      <button class="step s4" type="button" aria-pressed="false">
+        <span class="flip">
+          <span class="face front" aria-hidden="false"><span class="lv">L4</span><span class="nm">Optimised</span><span class="sub">Custom agents on proprietary data</span><span class="hint"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg>Tap to turn over</span></span>
+          <span class="face back" aria-hidden="true"><span class="lv">L4 · Optimised</span><span class="def">Tailored solutions: custom agents built with Copilot Studio and Azure AI Search, grounded in proprietary data.</span><span class="hint"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg>Tap to turn back</span></span>
+        </span>
+      </button>
+      <button class="step s5" type="button" aria-pressed="false">
+        <span class="flip">
+          <span class="face front" aria-hidden="false"><span class="lv">L5</span><span class="nm">AI-native operations</span><span class="sub">Autonomous systems in core operations</span><span class="hint"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg>Tap to turn over</span></span>
+          <span class="face back" aria-hidden="true"><span class="lv">L5 · AI-native operations</span><span class="def">Autonomous systems embedded in core operations with minimal human oversight, backed by robust governance.</span><p class="ex">Example: Moderna redefined itself from biotech to a digital company that happens to make medicines, a sign of Level 5 thinking.</p><span class="hint"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg>Tap to turn back</span></span>
+        </span>
+      </button>
+    </div>
+    <div class="axis" aria-hidden="true"><span>Ad-hoc, tactical</span><span>Maturity rises →</span><span>Autonomous, governed</span></div>
+    <button class="btn flipall" id="flipall" type="button">Turn all cards over</button>
+    <p class="muted" id="cardlive" aria-live="polite" style="position:absolute;left:-9999px"></p>
+  </div>
+  <a class="totop" href="#ch1">Back to top ↑</a>
+</details>
+
+<!-- Case studies -->
+<details class="sec" id="ch1-cases" open>
+  <summary><h3>Case studies: one company at each level</h3><span class="sum">Fictional examples</span></summary>
+  <div class="body">
+    <p class="muted note">These companies are made up to show each level. They are not real organisations. The advice uses this module's levels, four dimensions and Authorise, Defer, Prevent matrix.</p>
+    <div class="ctabs" role="tablist" aria-label="Case study companies">
+      <button class="ctab" role="tab" id="ct1" aria-controls="cp1" aria-selected="true" tabindex="0"><span class="lvb s1">L1</span>Harbourline Freight</button><button class="ctab" role="tab" id="ct2" aria-controls="cp2" aria-selected="false" tabindex="-1"><span class="lvb s2">L2</span>Southgate Mutual</button><button class="ctab" role="tab" id="ct3" aria-controls="cp3" aria-selected="false" tabindex="-1"><span class="lvb s3">L3</span>Ironbark Water</button><button class="ctab" role="tab" id="ct4" aria-controls="cp4" aria-selected="false" tabindex="-1"><span class="lvb s4">L4</span>Coralpoint Bank</button><button class="ctab" role="tab" id="ct5" aria-controls="cp5" aria-selected="false" tabindex="-1"><span class="lvb s5">L5</span>Solstice Energy</button>
+    </div>
+    <div class="cpanel" role="tabpanel" id="cp1" aria-labelledby="ct1">
+      <div class="chead"><span class="lvb big s1">L1</span><div><h4>Harbourline Freight</h4><p class="muted">Sydney logistics company · 400 staff</p></div></div>
+      <h5>Four-dimension check</h5>
+      <ul class="dscore"><li class="st-gap"><b>Data</b><span class="badge"><span aria-hidden="true">✕</span> Gap</span><span class="dn">No data labels. Customer and pricing files sit in shared drives anyone can open.</span></li><li class="st-gap"><b>Security</b><span class="badge"><span aria-hidden="true">✕</span> Gap</span><span class="dn">No AI policy. Staff paste quotes into public chatbots.</span></li><li class="st-partial"><b>Talent</b><span class="badge"><span aria-hidden="true">◐</span> Partial</span><span class="dn">Keen early adopters, but no training and no one checks AI output.</span></li><li class="st-gap"><b>Financial</b><span class="badge"><span aria-hidden="true">✕</span> Gap</span><span class="dn">No AI budget. Three teams pay for tools on their own cards.</span></li></ul>
+      <div class="cols">
+        <div><h5>Why it is at Level 1</h5><ul class="pts"><li>Staff use public AI tools with no oversight: classic shadow AI.</li><li>Three pilots run in three teams, with no owner and no shared goal.</li><li>AI decisions are tactical (one team, one tool), not strategic.</li></ul></div>
+        <div class="nextbox"><h5>To reach Level 2</h5><ol class="pts"><li>Authorise a formal shadow AI inventory: who uses what, with which data.</li><li>Prevent unvetted public tools until a policy is in place.</li><li>Start data governance (for example Microsoft Purview) and label critical business data.</li><li>Review access so people and AI get least-privilege access only.</li></ol></div>
+      </div>
+    </div><div class="cpanel" role="tabpanel" id="cp2" aria-labelledby="ct2" hidden>
+      <div class="chead"><span class="lvb big s2">L2</span><div><h4>Southgate Mutual</h4><p class="muted">Melbourne member insurer · 1,200 staff</p></div></div>
+      <h5>Four-dimension check</h5>
+      <ul class="dscore"><li class="st-strong"><b>Data</b><span class="badge"><span aria-hidden="true">✓</span> Strong</span><span class="dn">Purview labels on 65% of critical business data. Above the 60% mark.</span></li><li class="st-strong"><b>Security</b><span class="badge"><span aria-hidden="true">✓</span> Strong</span><span class="dn">Shadow AI inventory done. DLP policies cover email and files.</span></li><li class="st-gap"><b>Talent</b><span class="badge"><span aria-hidden="true">✕</span> Gap</span><span class="dn">Low AI literacy. No verification roles yet.</span></li><li class="st-partial"><b>Financial</b><span class="badge"><span aria-hidden="true">◐</span> Partial</span><span class="dn">On E3 licences. Copilot budget not yet approved.</span></li></ul>
+      <div class="cols">
+        <div><h5>Why it is at Level 2</h5><ul class="pts"><li>Foundations are built: governance, labels and DLP are in place.</li><li>But AI is not yet part of any team's daily workflow.</li><li>Risk appetite is Moderate: speed with architectural checkpoints.</li></ul></div>
+        <div class="nextbox"><h5>To reach Level 3</h5><ol class="pts"><li>Authorise a phased Copilot rollout to one well-governed unit, such as Claims.</li><li>Defer custom agents until that rollout proves itself.</li><li>Train the unit in AI literacy and name who verifies AI results.</li><li>Check licence entitlements (E3 vs E5) and budget match the rollout scale.</li></ol></div>
+      </div>
+    </div><div class="cpanel" role="tabpanel" id="cp3" aria-labelledby="ct3" hidden>
+      <div class="chead"><span class="lvb big s3">L3</span><div><h4>Ironbark Water</h4><p class="muted">Brisbane water utility · 900 staff</p></div></div>
+      <h5>Four-dimension check</h5>
+      <ul class="dscore"><li class="st-partial"><b>Data</b><span class="badge"><span aria-hidden="true">◐</span> Partial</span><span class="dn">Asset data is governed, but held in separate systems.</span></li><li class="st-strong"><b>Security</b><span class="badge"><span aria-hidden="true">✓</span> Strong</span><span class="dn">Identity governance and recent permission audits.</span></li><li class="st-strong"><b>Talent</b><span class="badge"><span aria-hidden="true">✓</span> Strong</span><span class="dn">Asset Planning has trained verifiers in every crew.</span></li><li class="st-partial"><b>Financial</b><span class="badge"><span aria-hidden="true">◐</span> Partial</span><span class="dn">Licences funded. No cloud credit budget for building agents.</span></li></ul>
+      <div class="cols">
+        <div><h5>Why it is at Level 3</h5><ul class="pts"><li>Copilot is built into Asset Planning's workflow, a highly governed team.</li><li>Every AI output is checked by a named verifier before use.</li><li>Other teams still use AI ad hoc, and there are no tailored solutions.</li></ul></div>
+        <div class="nextbox"><h5>To reach Level 4</h5><ol class="pts"><li>Authorise custom agents for internal tasks, such as a maintenance-history agent.</li><li>Build them with Copilot Studio and Azure AI Search, grounded in its own asset records.</li><li>Prevent any agent from bypassing human-in-the-loop.</li><li>Use Just-In-Time access for agents and set a consumption-based cloud credit budget.</li></ol></div>
+      </div>
+    </div><div class="cpanel" role="tabpanel" id="cp4" aria-labelledby="ct4" hidden>
+      <div class="chead"><span class="lvb big s4">L4</span><div><h4>Coralpoint Bank</h4><p class="muted">Regional retail bank · 2,500 staff</p></div></div>
+      <h5>Four-dimension check</h5>
+      <ul class="dscore"><li class="st-strong"><b>Data</b><span class="badge"><span aria-hidden="true">✓</span> Strong</span><span class="dn">Policy, product and customer data searchable, labelled and governed.</span></li><li class="st-strong"><b>Security</b><span class="badge"><span aria-hidden="true">✓</span> Strong</span><span class="dn">Agents use Just-In-Time access, never standing access.</span></li><li class="st-partial"><b>Talent</b><span class="badge"><span aria-hidden="true">◐</span> Partial</span><span class="dn">Strong builders. Front-line change capacity is stretched.</span></li><li class="st-partial"><b>Financial</b><span class="badge"><span aria-hidden="true">◐</span> Partial</span><span class="dn">Capital allocation still funds AI project by project.</span></li></ul>
+      <div class="cols">
+        <div><h5>Why it is at Level 4</h5><ul class="pts"><li>Custom agents grounded in the bank's own data answer staff policy and product questions.</li><li>Agents are tailored and trusted, but a person still acts on every answer.</li><li>AI supports core operations; it does not yet run them.</li></ul></div>
+        <div class="nextbox"><h5>To reach Level 5</h5><ol class="pts"><li>Pick one core process, such as home loan document checks, to run autonomously.</li><li>Prevent deployment without a human off-switch.</li><li>Shift the capital allocation model from one-off projects to an ongoing AI platform.</li><li>Build change capacity so teams move from doing the work to supervising it.</li></ol></div>
+      </div>
+    </div><div class="cpanel" role="tabpanel" id="cp5" aria-labelledby="ct5" hidden>
+      <div class="chead"><span class="lvb big s5">L5</span><div><h4>Solstice Energy</h4><p class="muted">Renewable energy retailer · 600 staff</p></div></div>
+      <h5>Four-dimension check</h5>
+      <ul class="dscore"><li class="st-strong"><b>Data</b><span class="badge"><span aria-hidden="true">✓</span> Strong</span><span class="dn">Live, governed data from every meter, battery and market feed.</span></li><li class="st-strong"><b>Security</b><span class="badge"><span aria-hidden="true">✓</span> Strong</span><span class="dn">Regular permission audits. Every autonomous system has an off-switch.</span></li><li class="st-strong"><b>Talent</b><span class="badge"><span aria-hidden="true">✓</span> Strong</span><span class="dn">Staff set guardrails and verify outcomes, not individual decisions.</span></li><li class="st-strong"><b>Financial</b><span class="badge"><span aria-hidden="true">✓</span> Strong</span><span class="dn">Consumption-based cloud spend tracked against value delivered.</span></li></ul>
+      <div class="cols">
+        <div><h5>Why it is at Level 5</h5><ul class="pts"><li>Autonomous systems balance its battery fleet and set prices in real time.</li><li>Humans oversee by exception, backed by robust governance.</li><li>Like Moderna, it sees itself as a digital company that happens to sell energy.</li></ul></div>
+        <div class="nextbox"><h5>How it stays at Level 5</h5><ol class="pts"><li>There is no Level 6. The job is to stay here.</li><li>Keep a human off-switch on every autonomous system.</li><li>Re-run the four-dimension diagnostic each year, and after any big change.</li><li>Revisit risk appetite as regulation and the market move.</li></ol></div>
+      </div>
+    </div>
+  </div>
+  <a class="totop" href="#ch1">Back to top ↑</a>
+</details>
+
+<!-- 2. Dimensions -->
+<details class="sec" id="ch1-dimensions" open>
+  <summary><h3>Four dimensions to diagnose your level</h3><span class="sum">Data, security, talent, money</span></summary>
+  <div class="body grid2">
+    <article class="dim">
+      <h4><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>Data readiness</h4>
+      <ul><li>Classification coverage</li><li>Labelling consistency</li><li>Accessibility</li></ul>
+    </article>
+    <article class="dim">
+      <h4><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.5 9.5-8 11-4.5-1.5-8-6-8-11V5z"/><path d="M9 12l2 2 4-4"/></svg>Security posture</h4>
+      <ul><li>Identity governance</li><li>DLP coverage</li><li>Permission audit recency</li></ul>
+    </article>
+    <article class="dim">
+      <h4><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.6c2.7.2 4.6 2 5.4 5"/></svg>Talent architecture</h4>
+      <ul><li>AI literacy</li><li>Verification roles</li><li>Change capacity</li></ul>
+    </article>
+    <article class="dim">
+      <h4><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><path d="M7 15h4"/></svg>Financial and licensing</h4>
+      <ul><li>Software entitlements</li><li>Cloud credits</li><li>Capital allocation</li></ul>
+    </article>
+  </div>
+  <a class="totop" href="#ch1">Back to top ↑</a>
+</details>
+
+<!-- 3. Matrix -->
+<details class="sec" id="ch1-matrix" open>
+  <summary><h3>Authorise, Defer, Prevent matrix</h3><span class="sum">Maturity level crossed with risk appetite</span></summary>
+  <div class="body">
+    <p class="muted" style="margin-top:0;max-width:70ch">Risk appetite is an active strategic choice. It sets the speed and scope of AI. Each cell says what to authorise, defer and prevent. Cells below show the course's own examples.</p>
+    <div class="appetite" role="table" aria-label="Authorise, Defer, Prevent matrix">
+      <div role="row" style="display:contents">
+        <div role="columnheader"></div>
+        <div class="mx-h" role="columnheader"><b>Conservative</b><span>Compliance, security, reversibility</span></div>
+        <div class="mx-h" role="columnheader"><b>Moderate</b><span>Speed with architectural checkpoints</span></div>
+        <div class="mx-h" role="columnheader"><b>Aggressive</b><span>Accepts rework for first-mover advantage</span></div>
+      </div>
+      <div role="row" style="display:contents">
+        <div class="mx-l s1" role="rowheader">L1</div>
+        <div class="mx-c" role="cell"><div class="act"><span class="tag t-auth">Authorise</span>A formal shadow AI inventory</div><div class="act"><span class="tag t-prev">Prevent</span>Unvetted public tools</div></div>
+        <div class="mx-c empty" role="cell">No course example</div>
+        <div class="mx-c empty" role="cell">No course example</div>
+      </div>
+      <div role="row" style="display:contents">
+        <div class="mx-l s2" role="rowheader">L2</div>
+        <div class="mx-c empty" role="cell">No course example</div>
+        <div class="mx-c" role="cell"><div class="act"><span class="tag t-auth">Authorise</span>A phased Copilot rollout to one unit</div><div class="act"><span class="tag t-def">Defer</span>Custom agents</div></div>
+        <div class="mx-c empty" role="cell">No course example</div>
+      </div>
+      <div role="row" style="display:contents">
+        <div class="mx-l s3" role="rowheader">L3</div>
+        <div class="mx-c empty" role="cell">No course example</div>
+        <div class="mx-c empty" role="cell">No course example</div>
+        <div class="mx-c" role="cell"><div class="act"><span class="tag t-auth">Authorise</span>Custom agents for internal tasks</div><div class="act"><span class="tag t-prev">Prevent</span>Bypassing human-in-the-loop</div></div>
+      </div>
+      <div role="row" style="display:contents">
+        <div class="mx-l s4" role="rowheader">L4</div>
+        <div class="mx-c empty" role="cell">No course example</div>
+        <div class="mx-c empty" role="cell">No course example</div>
+        <div class="mx-c empty" role="cell">No course example</div>
+      </div>
+      <div role="row" style="display:contents">
+        <div class="mx-l s5" role="rowheader">L5</div>
+        <div class="mx-c empty" role="cell">No course example</div>
+        <div class="mx-c empty" role="cell">No course example</div>
+        <div class="mx-c" role="cell"><div class="act"><span class="tag t-prev">Prevent</span>Deployment without a human off-switch</div></div>
+      </div>
+    </div>
+
+    <div class="mx-cards">
+      <div class="mx-card"><h4>L1 · Conservative</h4><div class="row"><div class="act"><span class="tag t-auth">Authorise</span>A formal shadow AI inventory</div><div class="act"><span class="tag t-prev">Prevent</span>Unvetted public tools</div></div></div>
+      <div class="mx-card"><h4>L2 · Moderate</h4><div class="row"><div class="act"><span class="tag t-auth">Authorise</span>A phased Copilot rollout to one unit</div><div class="act"><span class="tag t-def">Defer</span>Custom agents</div></div></div>
+      <div class="mx-card"><h4>L3 · Aggressive</h4><div class="row"><div class="act"><span class="tag t-auth">Authorise</span>Custom agents for internal tasks</div><div class="act"><span class="tag t-prev">Prevent</span>Bypassing human-in-the-loop</div></div></div>
+      <div class="mx-card"><h4>L5 · Aggressive</h4><div class="row"><div class="act"><span class="tag t-prev">Prevent</span>Deployment without a human off-switch</div></div></div>
+      <div class="mx-card"><h4>Risk appetites</h4>
+        <div class="row"><b>Conservative</b>Compliance, security, reversibility</div>
+        <div class="row"><b>Moderate</b>Speed with architectural checkpoints</div>
+        <div class="row"><b>Aggressive</b>Accepts rework for first-mover advantage</div>
+      </div>
+    </div>
+    <div class="key"><span><span class="tag t-auth">Authorise</span>go ahead</span><span><span class="tag t-def">Defer</span>not yet</span><span><span class="tag t-prev">Prevent</span>block</span></div>
+  </div>
+  <a class="totop" href="#ch1">Back to top ↑</a>
+</details>
+
+<!-- 4. Checklist -->
+<details class="sec" id="ch1-checklist" open>
+  <summary><h3>Before you execute: four checks</h3><span class="sum">Tick each one. Ticks are not saved.</span></summary>
+  <div class="body">
+    <ul class="check">
+      <li><label><input type="checkbox"><b>Data</b><span>Is it searchable, labelled and governed?</span></label></li>
+      <li><label><input type="checkbox"><b>Security</b><span>Is the risk appetite defined for AI outputs?</span></label></li>
+      <li><label><input type="checkbox"><b>Talent</b><span>Is there capacity to verify AI results?</span></label></li>
+      <li><label><input type="checkbox"><b>Financial</b><span>Do cloud and licence budgets match the rollout scale?</span></label></li>
+    </ul>
+    <p class="progress" id="progress" aria-live="polite">0 of 4 checks ticked</p>
+  </div>
+  <a class="totop" href="#ch1">Back to top ↑</a>
+</details>
+
+<!-- 5. Terms -->
+<details class="sec" id="ch1-terms">
+  <summary><h3>Key terms</h3><span class="sum">7 terms from the module</span></summary>
+  <div class="body">
+    <dl class="terms">
+      <dt>Shadow AI</dt><dd>Individuals or teams using public AI tools without central governance or visibility, creating hidden security and privacy risks.</dd>
+      <dt>Just-In-Time (JIT) access</dt><dd>Elevated permissions granted only for the duration and purpose of a task, never standing access.</dd>
+      <dt>Least-privilege access</dt><dd>Users and AI get only the access they need, limiting broad data exposure.</dd>
+      <dt>Software entitlement levels</dt><dd>The licence tier, such as Microsoft 365 E3 vs E5, that decides which features are available.</dd>
+      <dt>Consumption-based cloud credits</dt><dd>Paying for services by actual usage rather than a fixed fee.</dd>
+      <dt>Capital allocation model</dt><dd>How an organisation distributes financial resources across initiatives.</dd>
+      <dt>Risk appetite</dt><dd>An active strategic choice that sets the speed and scope of AI: Conservative, Moderate or Aggressive.</dd>
+    </dl>
+  </div>
+  <a class="totop" href="#ch1">Back to top ↑</a>
+</details>
+
+<!-- Further reading -->
+<details class="sec" id="ch1-reading" open>
+  <summary><h3>Further reading: 5 articles</h3><span class="sum">Checked 14 Dec 2026</span></summary>
+  <div class="body">
+    <p class="muted note">The models don't agree on a count: Microsoft and Gartner use five stages, MIT CISR uses four.</p>
+    <div class="reads">
+      <article class="read">
+        <span class="rtag">L1 to L5</span>
+        <h4><a href="https://www.microsoft.com/insidetrack/blog/enterprise-ai-maturity-in-five-steps-our-guide-for-it-leaders/" target="_blank" rel="noopener noreferrer">Enterprise AI maturity in five steps: Our guide for IT leaders<span class="sr"> (opens in a new tab)</span></a></h4>
+        <p class="rmeta">Microsoft Inside Track · Keith Boyd · 9 Oct 2025</p>
+        <p><b>What it says:</b> Microsoft&#x27;s own IT team describes five stages over about three years: awareness and foundation, active pilots and skill building, operationalise and govern, enterprise-wide adoption, then agentic AI.</p>
+        <p><b>Link to Module 1:</b> The closest match to the five levels. Stresses data readiness and Responsible AI reviews from the start.</p>
+      </article>
+      <article class="read">
+        <span class="rtag">L2 to L3</span>
+        <h4><a href="https://mitsloan.mit.edu/ideas-made-to-matter/how-to-boost-your-organizations-ai-maturity-level" target="_blank" rel="noopener noreferrer">How to boost your organization&#x27;s AI maturity level<span class="sr"> (opens in a new tab)</span></a></h4>
+        <p class="rmeta">MIT Sloan, Ideas Made to Matter · Kristin Burnham · 7 Oct 2025</p>
+        <p><b>What it says:</b> MIT CISR&#x27;s four-stage model. Stages 1 and 2 perform below their industry average. The biggest financial gain comes from moving from Stage 2 to Stage 3.</p>
+        <p><b>Link to Module 1:</b> Shows maturity pays off in financial results, not just capability. Roughly the L2 to L3 jump.</p>
+      </article>
+      <article class="read">
+        <span class="rtag">L4 and L5</span>
+        <h4><a href="https://learn.microsoft.com/agents/adoption-maturity-model/" target="_blank" rel="noopener noreferrer">Introduction to the Agentic AI adoption maturity model<span class="sr"> (opens in a new tab)</span></a></h4>
+        <p class="rmeta">Microsoft Learn · updated 30 Sep 2026</p>
+        <p><b>What it says:</b> Five levels (100 Initial, 200 Repeatable, 300 Defined, 400 Capable, 500 Efficient), assessed across five capability pillars. Based on the Capability Maturity Model.</p>
+        <p><b>Link to Module 1:</b> Microsoft&#x27;s model for the agent end of the scale.</p>
+      </article>
+      <article class="read">
+        <span class="rtag">Four dimensions</span>
+        <h4><a href="https://www.gartner.com/en/newsroom/press-releases/2025-06-30-gartner-survey-finds-forty-five-percent-of-organizations-with-high-artificial-intelligence-maturity-keep-artificial-intelligence-projects-operational-for-at-least-three-years" target="_blank" rel="noopener noreferrer">Gartner Survey Finds 45% of Organizations With High AI Maturity Keep AI Projects Operational for at Least Three Years<span class="sr"> (opens in a new tab)</span></a></h4>
+        <p class="rmeta">Gartner press release · 30 Jun 2025</p>
+        <p><b>What it says:</b> 45% of high-maturity organisations keep AI projects running for 3 years or more. Data availability and quality are the top challenge. 63% of high-maturity organisations track metrics.</p>
+        <p><b>Link to Module 1:</b> Supports the Data readiness and Talent architecture dimensions.</p>
+      </article>
+      <article class="read">
+        <span class="rtag">L1</span>
+        <h4><a href="https://labs.cloudsecurityalliance.org/research/csa-whitepaper-shadow-ai-asset-blindness-systemic-risk-20260/" target="_blank" rel="noopener noreferrer">The Invisible Enterprise: Shadow AI and the Ungoverned Frontier<span class="sr"> (opens in a new tab)</span></a></h4>
+        <p class="rmeta">Cloud Security Alliance · 2 Apr 2026</p>
+        <p><b>What it says:</b> Defines shadow AI as any unregistered AI tool, API or agent. Calls a missing AI asset inventory the most basic governance failure.</p>
+        <p><b>Link to Module 1:</b> Backs the L1 move: authorise a formal shadow AI inventory.</p>
+      </article>
+    </div>
+  </div>
+  <a class="totop" href="#ch1">Back to top ↑</a>
+</details>
+
+  <p class="chsource">Source: <a href="https://www.coursera.org/learn/ai-strategy-and-transformation-planning/supplement/yz9fm/enterprise-ai-maturity-the-executive-diagnostic-framework">Coursera, Enterprise AI Maturity: The Executive Diagnostic Framework</a>, via Adam's OneNote page "The Five-Level AI Maturity Model".</p>
+</section>
+</main>
+</div>
+</div>
+<script>
+(function(){
+  var steps=document.querySelectorAll('.step'),live=document.getElementById('cardlive'),all=document.getElementById('flipall');
+  function setCard(s,on){
+    s.setAttribute('aria-pressed',on?'true':'false');
+    s.querySelector('.front').setAttribute('aria-hidden',on?'true':'false');
+    s.querySelector('.back').setAttribute('aria-hidden',on?'false':'true');
+  }
+  steps.forEach(function(s){s.addEventListener('click',function(){
+    var on=s.getAttribute('aria-pressed')!=='true';setCard(s,on);
+    live.textContent=on?s.querySelector('.back').textContent.replace('Tap to turn back',''):'';
+    syncAll();
+  });});
+  function syncAll(){
+    var up=[].every.call(steps,function(s){return s.getAttribute('aria-pressed')==='true';});
+    all.textContent=up?'Turn all cards back':'Turn all cards over';
+  }
+  all.addEventListener('click',function(){
+    var up=all.textContent.indexOf('back')>-1;
+    steps.forEach(function(s){setCard(s,!up);});syncAll();
+  });
+
+  // Case study tabs
+  var ctabs=[].slice.call(document.querySelectorAll('.ctab'));
+  function pick(t,focus){
+    ctabs.forEach(function(x){var on=x===t;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1;
+      document.getElementById(x.getAttribute('aria-controls')).hidden=!on;});
+    if(focus)t.focus();
+  }
+  ctabs.forEach(function(t,i){
+    t.addEventListener('click',function(){pick(t);});
+    t.addEventListener('keydown',function(e){
+      var k=e.key,j=k==='ArrowRight'?i+1:k==='ArrowLeft'?i-1:k==='Home'?0:k==='End'?ctabs.length-1:null;
+      if(j===null)return;e.preventDefault();pick(ctabs[(j+ctabs.length)%ctabs.length],true);
+    });
+  });
+
+  // Checklist progress
+  var boxes=document.querySelectorAll('.check input'),pg=document.getElementById('progress');
+  boxes.forEach(function(b){b.addEventListener('change',function(){
+    var c=0;boxes.forEach(function(x){if(x.checked)c++;});
+    pg.textContent=c+' of 4 checks ticked'+(c===4?'. Ready to execute.':'');
+  });});
+
+  // Theme toggle: Auto -> Light -> Dark
+  var modes=['auto','light','dark'],i=0,btns=document.querySelectorAll('.theme'),root=document.documentElement;
+  btns.forEach(function(btn){btn.addEventListener('click',function(){
+    i=(i+1)%3;var m=modes[i];
+    if(m==='auto')root.removeAttribute('data-theme');else root.setAttribute('data-theme',m);
+    btns.forEach(function(b){b.textContent='Theme: '+m.charAt(0).toUpperCase()+m.slice(1);});
+  });});
+
+  // Desktop: all sections open. Phone: collapsed except the five levels.
+  var mq=window.matchMedia('(max-width:767px), (max-height:540px) and (orientation:landscape)');
+  function layout(){
+    document.querySelectorAll('details.sec').forEach(function(d){d.open=!mq.matches||d===d.parentNode.querySelector('details.sec');});
+  }
+  layout();
+  if(mq.addEventListener)mq.addEventListener('change',layout);else mq.addListener(layout);
+
+  // Chapter drawer (phones)
+  var side=document.getElementById('side'),scrim=document.getElementById('scrim'),menu=document.getElementById('menu');
+  function drawer(on){side.classList.toggle('open',on);scrim.classList.toggle('show',on);menu.setAttribute('aria-expanded',on);
+    if(on)side.querySelector('a').focus();}
+  menu.addEventListener('click',function(){drawer(!side.classList.contains('open'));});
+  scrim.addEventListener('click',function(){drawer(false);});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&side.classList.contains('open')){drawer(false);menu.focus();}});
+  side.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){
+    var t=document.querySelector(a.getAttribute('href'));
+    if(t&&t.tagName==='DETAILS')t.open=true;
+    if(mq.matches)drawer(false);
+  });});
+
+  // Highlight where you are in the chapter list
+  var links={};side.querySelectorAll('a[href^="#"]').forEach(function(a){links[a.getAttribute('href').slice(1)]=a;});
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){
+      if(!e.isIntersecting)return;var id=e.target.id;
+      side.querySelectorAll('.subs a').forEach(function(a){a.removeAttribute('aria-current');});
+      if(links[id])links[id].setAttribute('aria-current','true');
+      var ch=e.target.closest('.chapter');
+      side.querySelectorAll('.chl').forEach(function(a){a.setAttribute('aria-current',ch&&a.getAttribute('href')==='#'+ch.id?'true':'false');});
+    });},{rootMargin:'-20% 0px -70% 0px'});
+    document.querySelectorAll('details.sec').forEach(function(d){io.observe(d);});
+  }
+})();
+</script>
+</body>
+</html>
