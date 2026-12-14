@@ -184,6 +184,7 @@ details.sec[open]>summary::after{content:"\2212"}
 .tk-stat span{font-size:.82rem;color:var(--muted)}
 .tk-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:32px 0 14px}
 .tk-period{flex:1;min-width:180px;text-align:center;font-weight:700;font-size:1.1rem;margin:0}
+.seg[hidden]{display:none}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .seg button{min-height:44px;padding:8px 14px;border:0;background:var(--card);color:var(--text);font:inherit;cursor:pointer}
 .seg button+button{border-left:1px solid var(--line)}
@@ -401,7 +402,7 @@ details.sec{scroll-margin-top:16px}
     <div>
       <p class="tk-hours" id="tkhrs"></p>
       <div class="tk-bars" id="tkbars"></div>
-      <p class="muted tk-note">How it's counted: each course is worth the same share. A course's progress is the modules you've marked done out of its total. A course without a module list counts as 0% until you mark it complete.</p>
+      <p class="muted tk-note">How it's counted: each course is worth the same share. A course's progress is the modules you've marked done out of its total. Module lists are from each course's Coursera page.</p>
     </div>
     <div class="tk-stats" id="tkstats"></div>
   </div>
@@ -835,10 +836,40 @@ details.sec{scroll-margin-top:16px}
         ['c1m7','Module 7: Strategic Resource Allocation: Allocate Capital and Talent Across the Roadmap'],
         ['c1m8','Module 8: Strategic Resource Allocation: Model the Total Cost of Ownership'],
         ['c1m9','Module 9: Strategic AI Investment Case']]},
-      {n:2,t:'AI Evaluation and Investment Decisions',m:[]},
-      {n:3,t:'AI Governance and Organizational Architecture',m:[]},
-      {n:4,t:'Microsoft Platform Orchestration',m:[]},
-      {n:5,t:'The AI-Native Leadership Transition',m:[]}];
+      {n:2,t:'AI Evaluation and Investment Decisions',full:true,m:[
+        ["c2m1", "Module 1: Use Case Appraisal: Map Use Cases Against Security Posture and M365 Maturity"],
+        ["c2m2", "Module 2: Use Case Appraisal: Rank Business Processes for Copilot Integration"],
+        ["c2m3", "Module 3: Extensibility and Integration: Critique the Buy vs. Extend Decision"],
+        ["c2m4", "Module 4: Extensibility and Integration: Evaluate for Sustainability and ESG Alignment"],
+        ["c2m5", "Module 5: Financial Modeling: Model the Complete TCO for M365 AI Initiatives"],
+        ["c2m6", "Module 6: Financial Modeling: Build the Risk-ROI Analysis"],
+        ["c2m7", "Module 7: Governance and Quality: Define KPIs for Copilot Adoption and Output Quality"],
+        ["c2m8", "Module 8: Governance & Quality: Establish Human-in-the-Loop Verification Standards"],
+        ["c2m9", "Module 9: GenAI Module: AI Leadership: Managing Stakeholders, Expectations, and the ROI Gap"],
+        ["c2m10", "Module 10: Project Module: The Microsoft Copilot Business Case"]]},
+      {n:3,t:'AI Governance and Organizational Architecture',full:true,m:[
+        ["c3m1", "Module 1: Architectural Guardrails: Evaluate Risk Posture Using Microsoft Purview AI Hub"],
+        ["c3m2", "Module 2: Architectural Guardrails: Mandate System-Enforced Protections"],
+        ["c3m3", "Module 3: Responsible AI: Communicate to the Board and Secure Sponsorship"],
+        ["c3m4", "Module 4: Responsible AI: Institute the Compliance Review Process and Align with Microsoft Policies"],
+        ["c3m5", "Module 5: Strategy as Code: Architect the AI CoE as a Policy Engine"],
+        ["c3m6", "Module 6: Strategy as Code: Design AI Decision Systems with Automated Accountability"],
+        ["c3m7", "Module 7: Measuring Structural Success: Track High-Stakes Signals"],
+        ["c3m8", "Module 8: Measuring Structural Success: Diagnose Adoption Barriers"],
+        ["c3m9", "Module 9: Project Module: AI Governance Charter & Risk"]]},
+      {n:4,t:'Microsoft Platform Orchestration',full:true,m:[
+        ["c4m1", "Module 1: From Copilots to Agents: Analyze the Assisted vs. Agentic Distinction"],
+        ["c4m2", "Module 2: From Copilots to Agents: Architect the High-Level Agentic Workflow"],
+        ["c4m3", "Module 3: The Post-SaaS Economy: Evaluate the Shift to Outcome-Based Pricing"],
+        ["c4m4", "Module 4: The Post-SaaS Economy: Develop the AI Interoperability Procurement Strategy"],
+        ["c4m5", "Module 5: Workforce 2.0: Analyze Workflows and Reconstruct Org Structures"],
+        ["c4m6", "Module 6: Workforce 2.0: Design Orchestration Incentive Structures"],
+        ["c4m7", "Module 7: Systemic Resilience: Appraise Frontier Risks"],
+        ["c4m8", "Module 8: Systemic Resilience: Formulate the 3–5 Year Strategic Roadmap"],
+        ["c4m9", "Module 9: Project Module: The Enterprise Transformation Blueprint"]]},
+      {n:5,t:'The AI-Native Leadership Transition',full:true,m:[
+        ["c5m1", "Module 1: Translating Your Leadership History for the AI-First Economy"],
+        ["c5m2", "Module 2: Construct Your Strategic Executive Narrative"]]}];
     var KEY='eat-progress-v1',CIRC=540.35;
     var st={ticks:{},done:{c1m1:true,c1m2:true,c1m3:true,c1m4:true},cdone:{},added:{},closed:{},names:{},removed:{}};
     try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv)['ticks','done','cdone','added','closed','names','removed'].forEach(function(k){if(sv[k])st[k]=sv[k];});}catch(e){}
