@@ -56,21 +56,29 @@ h1{font-size:2.3rem;line-height:1.15;margin:0 0 12px}
 .tswitch[aria-checked="true"] .knob{transform:translateX(20px);color:#0c121a}
 /* Progress Tracker */
 .tracker{display:block}
-.tk-top{display:grid;grid-template-columns:210px 1fr;gap:20px 36px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px;margin-top:20px}
-.tk-ring{position:relative;width:190px;height:190px;margin:0 auto}
-.tk-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
-.tk-ring .bg{stroke:var(--accent-soft)}
-.tk-ring .fg{stroke:var(--accent);stroke-linecap:round;transition:stroke-dashoffset .8s ease}
-.tk-ring .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-.tk-ring .pct{font-size:2.6rem;font-weight:800;line-height:1}
-.tk-ring .of{font-size:.85rem;color:var(--muted);margin-top:6px}
-.tk-hours{margin:0 0 14px;font-weight:700}
+.tk-top{display:grid;grid-template-columns:210px 1fr;gap:24px 40px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px;margin-top:20px}
+.tk-ring{width:200px;margin:0 auto;text-align:center}
+.tk-ring svg{display:block;width:100%;height:auto;overflow:visible}
+.tk-ring circle{fill:none;stroke-width:8}
+.tk-ring .rg-bg{stroke:var(--accent-soft)}
+.tk-ring .rg-fg{stroke-linecap:round;transform:rotate(-90deg);transform-origin:100px 100px;transition:stroke-dasharray .8s ease}
+.rg1{stroke:var(--c5)}.rg2{stroke:var(--c4)}.rg3{stroke:var(--c3)}.rg4{stroke:var(--c2)}.rg5{stroke:var(--c1)}
+.tk-ring .pct{font-size:32px;font-weight:800;fill:var(--text)}
+.tk-mrow b{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.tk-mrow b i{width:10px;height:10px;border-radius:50%;flex:none}
+.dt1{background:var(--c5)}.dt2{background:var(--c4)}.dt3{background:var(--c3)}.dt4{background:var(--c2)}.dt5{background:var(--c1)}
+.tk-ring .of{font-size:12px;fill:var(--muted)}
+.tk-hours{margin:14px 0 0;font-weight:700}
 .tk-hours span{font-weight:400;color:var(--muted)}
-.tk-bars{display:grid;gap:12px}
-.tk-bar .lab{display:flex;justify-content:space-between;gap:12px;font-size:.88rem}
-.tk-bar .lab span{color:var(--muted);white-space:nowrap}
-.tk-bar .bt{height:10px;border-radius:999px;background:var(--accent-soft);margin-top:5px;overflow:hidden}
-.tk-bar .bf{height:100%;width:0;background:var(--accent);border-radius:999px;transition:width .8s ease}
+.tk-bars{display:grid;gap:14px}
+.tk-mrow{display:grid;grid-template-columns:84px 1fr auto;align-items:center;gap:14px;font-size:.9rem}
+.tk-mrow span{color:var(--muted);white-space:nowrap;text-align:right}
+.tk-dots{display:flex;flex-wrap:wrap;gap:6px}
+.tk-dots i{width:22px;height:22px;border-radius:5px;background:var(--accent-soft);border:1px solid var(--line);transition:background .4s}
+.tk-dots i.on{background:var(--accent);border-color:var(--accent)}
+.tk-mkey{font-size:.8rem;color:var(--muted);margin:12px 0 0}
+.tk-mkey i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin:0 5px 0 0;background:var(--accent)}
+.tk-mkey i.off{background:var(--accent-soft);border:1px solid var(--line);margin-left:14px}
 .tk-note{font-size:.82rem;margin:14px 0 0}
 .tk-stats{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding-top:20px;border-top:1px solid var(--line)}
 .tk-stat{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
@@ -139,7 +147,10 @@ h1{font-size:2.3rem;line-height:1.15;margin:0 0 12px}
 .tk-grid.narrow .tk-tog{min-height:36px}
 @media (max-width:767px){
   .tk-top{grid-template-columns:1fr;padding:20px 16px}
-  .tk-ring{width:160px;height:160px}
+  .tk-ring{width:170px}
+  .tk-mrow{grid-template-columns:88px 1fr;gap:4px 10px}
+  .tk-mrow span{grid-column:2;text-align:left}
+  .tk-dots{gap:5px}.tk-dots i{width:18px;height:18px}
   .tk-stats{grid-template-columns:1fr 1fr}
   .tk-ctl .tk-period{order:-1;flex-basis:100%}
 }
@@ -165,13 +176,26 @@ h1{font-size:2.3rem;line-height:1.15;margin:0 0 12px}
   <p class="lead">Tick each day you did some course work. Mark modules done as you finish them. Your ticks save in this browser, on this device.</p>
 </header>
   <div class="tk-top">
-    <div class="tk-ring" id="tkring" role="img" aria-label="Overall progress">
-      <svg viewBox="0 0 200 200" aria-hidden="true"><circle class="bg" cx="100" cy="100" r="86" fill="none" stroke-width="18"/><circle class="fg" id="tkarc" cx="100" cy="100" r="86" fill="none" stroke-width="18" stroke-dasharray="540.35" stroke-dashoffset="540.35"/></svg>
-      <div class="mid" aria-hidden="true"><span class="pct" id="tkpct">0%</span><span class="of">complete</span></div>
+    <div class="tk-ring">
+      <svg id="tkring" viewBox="0 0 200 200" role="img" aria-label="Overall progress">
+        <circle class="rg-bg" cx="100" cy="100" r="94"/>
+        <circle class="rg-fg rg1" id="tkarc1" cx="100" cy="100" r="94" stroke-dasharray="0 590.62" data-l="590.62"/>
+        <circle class="rg-bg" cx="100" cy="100" r="83"/>
+        <circle class="rg-fg rg2" id="tkarc2" cx="100" cy="100" r="83" stroke-dasharray="0 521.50" data-l="521.50"/>
+        <circle class="rg-bg" cx="100" cy="100" r="72"/>
+        <circle class="rg-fg rg3" id="tkarc3" cx="100" cy="100" r="72" stroke-dasharray="0 452.39" data-l="452.39"/>
+        <circle class="rg-bg" cx="100" cy="100" r="61"/>
+        <circle class="rg-fg rg4" id="tkarc4" cx="100" cy="100" r="61" stroke-dasharray="0 383.27" data-l="383.27"/>
+        <circle class="rg-bg" cx="100" cy="100" r="50"/>
+        <circle class="rg-fg rg5" id="tkarc5" cx="100" cy="100" r="50" stroke-dasharray="0 314.16" data-l="314.16"/>
+        <text class="pct" id="tkpct" x="100" y="106" text-anchor="middle" aria-hidden="true">0%</text>
+        <text class="of" x="100" y="124" text-anchor="middle" aria-hidden="true">complete</text>
+      </svg>
+      <p class="tk-hours" id="tkhrs"></p>
     </div>
     <div>
-      <p class="tk-hours" id="tkhrs"></p>
       <div class="tk-bars" id="tkbars"></div>
+      <p class="tk-mkey"><i></i>Module done<i class="off"></i>To do</p>
       <p class="muted tk-note">How it's counted: each course is worth the same share. A course's progress is the modules you've marked done out of its total. Module lists are from each course's Coursera page.</p>
     </div>
     <div class="tk-stats" id="tkstats"></div>
@@ -244,7 +268,7 @@ h1{font-size:2.3rem;line-height:1.15;margin:0 0 12px}
       {n:5,t:'The AI-Native Leadership Transition',full:true,m:[
         ["c5m1", "Module 1: Translating Your Leadership History for the AI-First Economy"],
         ["c5m2", "Module 2: Construct Your Strategic Executive Narrative"]]}];
-    var KEY='eat-progress-v1',CIRC=540.35;
+    var KEY='eat-progress-v1';
     var st={ticks:{},done:{c1m1:true,c1m2:true,c1m3:true,c1m4:true},cdone:{},added:{},closed:{},names:{},removed:{}};
     try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv)['ticks','done','cdone','added','closed','names','removed'].forEach(function(k){if(sv[k])st[k]=sv[k];});}catch(e){}
     function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
@@ -367,9 +391,8 @@ h1{font-size:2.3rem;line-height:1.15;margin:0 0 12px}
 
     var bars=document.getElementById('tkbars');
     COURSES.forEach(function(c){
-      var b=el('div','tk-bar'),l=el('div','lab');l.appendChild(el('b',null,'Course '+c.n));l.appendChild(el('span'));b.appendChild(l);
-      var t=el('div','bt');t.setAttribute('role','progressbar');t.setAttribute('aria-label','Course '+c.n+': '+c.t);t.setAttribute('aria-valuemin','0');t.setAttribute('aria-valuemax','100');
-      t.appendChild(el('div','bf'));b.appendChild(t);bars.appendChild(b);
+      var b=el('div','tk-mrow'),nm=el('b');nm.appendChild(el('i','dt'+c.n));nm.appendChild(document.createTextNode('Course '+c.n));b.appendChild(nm);
+      var t=el('div','tk-dots');t.setAttribute('role','img');b.appendChild(t);b.appendChild(el('span'));bars.appendChild(b);
     });
     function stats(){
       var sum=0,done=0,all=0;
@@ -379,14 +402,14 @@ h1{font-size:2.3rem;line-height:1.15;margin:0 0 12px}
         else if(c.full){f=nd/mods.length;txt=nd+' of '+mods.length+' modules';}
         else{f=0;txt=nd?nd+' module'+(nd>1?'s':'')+' done · list not added yet':'Module list not added yet';}
         sum+=f;if(c.full){done+=st.cdone[c.n]?mods.length:nd;all+=mods.length;}
-        var b=bars.children[i],pc=Math.round(f*100);
-        b.querySelector('.lab span').textContent=txt+' · '+pc+'%';
-        b.querySelector('.bf').style.width=pc+'%';
-        var t=b.querySelector('.bt');t.setAttribute('aria-valuenow',String(pc));t.setAttribute('aria-valuetext',txt+', '+pc+'%');
+        var b=bars.children[i],pc=Math.round(f*100),t=b.querySelector('.tk-dots'),on=st.cdone[c.n]?mods.length:nd;
+        b.querySelector('span').textContent=txt+' · '+pc+'%';
+        var ar=document.getElementById('tkarc'+(i+1)),L=+ar.dataset.l;ar.setAttribute('stroke-dasharray',(f>0?Math.max(f*L,.01):0)+' '+L);ar.style.opacity=f>0?1:0;
+        t.innerHTML='';if(c.full||st.cdone[c.n])for(var j=0;j<mods.length;j++)t.appendChild(el('i',j<on?'on':null));
+        t.setAttribute('aria-label','Course '+c.n+' ('+c.t+'): '+txt+', '+pc+'%');
       });
       var pct=Math.round(sum/COURSES.length*100);
       document.getElementById('tkpct').textContent=pct+'%';
-      document.getElementById('tkarc').setAttribute('stroke-dashoffset',String(CIRC*(1-sum/COURSES.length)));
       document.getElementById('tkring').setAttribute('aria-label','Overall progress: '+pct+'% complete');
       var cc=COURSES.filter(function(c){return st.cdone[c.n];}).length;
       document.getElementById('tkhrs').textContent=cc+' of '+COURSES.length+' courses complete';
