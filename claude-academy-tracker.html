@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Progress Tracker for 7 free Anthropic courses on Claude Academy: days worked by lesson, and % complete.">
+<title>Claude Academy Progress Tracker</title>
+<style>
+:root{
+  --bg:#faf9f5;--card:#ffffff;--text:#141413;--muted:#6b6a63;--line:#e8e6dc;--accent:#b3532f;--accent-soft:#f6e9e2;
+  --c1:#7a2e14;--c2:#963b1d;--c3:#b3532f;--c4:#c96442;--c5:#d97757;--c6:#e8a383;--c7:#f1c6b1;
+  --on1:#121a24;--on2:#121a24;--on3:#ffffff;--on4:#ffffff;--on5:#ffffff;
+  --ok:#b3532f;--prevent:#b42318;--defer:#6b6a63;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#1f1e1d;--card:#262624;--text:#faf9f5;--muted:#a8a69c;--line:#3a3936;--accent:#d97757;--accent-soft:#3a2a23;
+    --c1:#f6d5c5;--c2:#f0b89d;--c3:#e8a383;--c4:#d97757;--c5:#c96442;--c6:#a84e2e;--c7:#863b20;
+    --on1:#ffffff;--on2:#ffffff;--on3:#0c121a;--on4:#0c121a;--on5:#0c121a;
+    --ok:#e8a383;--prevent:#ff8a80;--defer:#a8a69c;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#1f1e1d;--card:#262624;--text:#faf9f5;--muted:#a8a69c;--line:#3a3936;--accent:#d97757;--accent-soft:#3a2a23;
+  --c1:#f6d5c5;--c2:#f0b89d;--c3:#e8a383;--c4:#d97757;--c5:#c96442;--c6:#a84e2e;--c7:#863b20;
+  --on1:#ffffff;--on2:#ffffff;--on3:#0c121a;--on4:#0c121a;--on5:#0c121a;
+  --ok:#e8a383;--prevent:#ff8a80;--defer:#a8a69c;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.content{max-width:1080px;margin:0 auto;padding:40px 36px 64px;min-width:0}
+a{color:var(--accent)}
+.muted{color:var(--muted)}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:var(--card);padding:10px;z-index:9}
+
+.content{max-width:1240px;margin:0 auto;padding:28px 36px 64px;min-width:0}
+a{color:var(--accent)}
+.muted{color:var(--muted)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.eyebrow{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+h1{font-size:2.3rem;line-height:1.15;margin:0 0 12px}
+.lead{font-size:1.1rem;max-width:68ch;margin:0}
+.btn{min-height:44px;min-width:44px;padding:8px 14px;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;font:inherit;cursor:pointer}
+.btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-bottom:28px}
+.crumbs a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-decoration-color:var(--accent);text-underline-offset:3px}
+.crumbs .tswitch{margin-left:auto}
+.pagehead{padding-bottom:4px}
+.tswitch{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:6px 12px 6px 8px;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;font:inherit;font-size:.9rem;cursor:pointer}
+.tswitch .track{position:relative;width:46px;height:26px;border-radius:999px;background:var(--accent-soft);border:1px solid var(--line);flex:none}
+.tswitch .knob{position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:var(--accent);display:grid;place-items:center;font-size:12px;line-height:1;color:#fff;transition:transform .25s ease}
+.tswitch[aria-checked="true"] .knob{transform:translateX(20px);color:#1f1e1d}
+/* Progress Tracker */
+.tracker{display:block}
+.tk-top{display:grid;grid-template-columns:210px 1fr;gap:24px 40px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px;margin-top:20px}
+.tk-ring{width:200px;margin:0 auto;text-align:center}
+.tk-ring svg{display:block;width:100%;height:auto;overflow:visible}
+.tk-ring circle{fill:none;stroke-width:7}
+.tk-ring .rg-bg{stroke:var(--accent-soft)}
+.tk-ring .rg-fg{stroke-linecap:round;transform:rotate(-90deg);transform-origin:100px 100px;transition:stroke-dasharray .8s ease}
+.rg1{stroke:var(--c1)}.rg2{stroke:var(--c2)}.rg3{stroke:var(--c3)}.rg4{stroke:var(--c4)}.rg5{stroke:var(--c5)}.rg6{stroke:var(--c6)}.rg7{stroke:var(--c7)}
+.tk-ring .pct{font-size:22px;font-weight:800;fill:var(--text)}
+.tk-mrow b{display:flex;align-items:center;gap:8px;font-size:.86rem;line-height:1.25}
+.tk-mrow b i{width:10px;height:10px;border-radius:50%;flex:none}
+.dt1{background:var(--c1)}.dt2{background:var(--c2)}.dt3{background:var(--c3)}.dt4{background:var(--c4)}.dt5{background:var(--c5)}.dt6{background:var(--c6)}.dt7{background:var(--c7)}
+.tk-ring .of{font-size:9px;fill:var(--muted)}
+.tk-hours{margin:14px 0 0;font-weight:700}
+.tk-hours span{font-weight:400;color:var(--muted)}
+.tk-bars{display:grid;gap:14px}
+.tk-mrow{display:grid;grid-template-columns:200px 1fr auto;align-items:center;gap:14px;font-size:.9rem}
+.tk-mrow span{color:var(--muted);white-space:nowrap;text-align:right}
+.tk-dots{display:flex;flex-wrap:wrap;gap:4px}
+.tk-dots i{width:16px;height:16px;border-radius:5px;background:var(--accent-soft);border:1px solid var(--line);transition:background .4s}
+.tk-dots i.on{background:var(--accent);border-color:var(--accent)}
+.tk-mkey{font-size:.8rem;color:var(--muted);margin:12px 0 0}
+.tk-mkey i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin:0 5px 0 0;background:var(--accent)}
+.tk-mkey i.off{background:var(--accent-soft);border:1px solid var(--line);margin-left:14px}
+.tk-note{font-size:.82rem;margin:14px 0 0}
+.tk-stats{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding-top:20px;border-top:1px solid var(--line)}
+.tk-stat{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.tk-stat b{display:block;font-size:1.6rem;line-height:1.1}
+.tk-stat span{font-size:.82rem;color:var(--muted)}
+.tk-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:32px 0 14px}
+.tk-period{flex:1;min-width:180px;text-align:center;font-weight:700;font-size:1.1rem;margin:0}
+.seg[hidden]{display:none}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{min-height:44px;padding:8px 14px;border:0;background:var(--card);color:var(--text);font:inherit;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--card);font-weight:700}
+.tk-grid{display:grid;grid-template-columns:240px repeat(var(--n),minmax(0,1fr));border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+.tk-h{font-size:.74rem;color:var(--muted);text-align:center;padding:6px 0;border-left:1px solid var(--line);white-space:nowrap;overflow:hidden}
+.tk-corner{text-align:left;padding-left:12px;border-left:0;font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:.7rem}
+.tk-mh{font-weight:700;color:var(--text);background:var(--accent-soft)}
+.tk-wh{border-top:1px solid var(--line)}
+.tk-dh{border-top:1px solid var(--line);display:flex;flex-direction:column;line-height:1.2}
+.tk-dh .dn{font-weight:700;color:var(--text);font-size:.78rem}
+.tk-dh.we{background:var(--bg)}
+.tk-dh.today .dn{color:var(--card);background:var(--accent);border-radius:999px;align-self:center;padding:0 5px}
+.tk-course{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px 12px;padding:8px 12px;border-top:2px solid var(--line);background:var(--accent-soft);font-size:.9rem}
+.tk-course .muted{font-weight:400}
+.tk-ctog{display:flex;align-items:center;gap:8px;min-height:44px;border:0;background:none;color:var(--text);font:inherit;font-size:.9rem;text-align:left;cursor:pointer;padding:0;flex:1 1 260px}
+.tk-ctog:hover b{text-decoration:underline;text-decoration-color:var(--accent)}
+.tk-arrow{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:6px;background:var(--card);color:var(--accent);flex:none;transition:transform .2s}
+.tk-ctog[aria-expanded="false"] .tk-arrow{transform:rotate(-90deg)}
+.tk-csum{color:var(--muted);font-weight:400}
+.tk-lab{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px 6px 20px;border-top:1px solid var(--line);font-size:.84rem;line-height:1.3;min-width:0}
+.tk-name{min-width:0}
+.tk-name[tabindex]{cursor:text;border-radius:6px;padding:2px 4px;margin:-2px -4px}
+.tk-name[tabindex]:hover{background:var(--accent-soft)}
+.tk-edit{display:flex;flex-direction:column;gap:6px;flex:1;min-width:0}
+.tk-edit input{width:100%;min-height:34px;padding:4px 8px;border:2px solid var(--accent);border-radius:8px;background:var(--bg);color:var(--text);font:inherit;font-size:.86rem}
+.tk-blank{display:flex;gap:6px;flex-wrap:wrap}
+.tk-blank[hidden],.tk-acts[hidden]{display:none}
+.tk-rm{border-color:var(--prevent)!important;color:var(--prevent)!important;font-weight:700}
+.tk-name small{display:block;color:var(--muted);font-size:.76rem;margin-top:2px}
+.tk-gen .tk-name{color:var(--muted);font-style:italic}
+.tk-acts{display:flex;gap:4px;flex:none}
+.tk-tog{min-height:30px;padding:2px 8px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--muted);font:inherit;font-size:.74rem;cursor:pointer;white-space:nowrap}
+.tk-tog[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);font-weight:700}
+.tk-tog:hover{border-color:var(--accent);color:var(--text)}
+.tk-c{border:0;border-top:1px solid var(--line);border-left:1px solid var(--line);background:transparent;min-height:36px;padding:0;margin:0;cursor:pointer;color:var(--accent);font:inherit;font-weight:800;font-size:1rem;display:flex;align-items:center;justify-content:center}
+.tk-c.we{background:var(--bg)}
+.tk-c.today{box-shadow:inset 0 0 0 2px var(--accent)}
+.tk-c.fut{opacity:.55}
+.tk-c[aria-pressed="true"]{background:var(--accent-soft);opacity:1}
+.tk-c:hover{background:var(--accent-soft)}
+.tk-c:focus-visible{outline:3px solid var(--accent);outline-offset:-3px;position:relative;z-index:1}
+.tk-addrow{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:4px 12px 8px 20px;border-top:1px dashed var(--line)}
+.tk-add{min-height:36px;border:0;background:none;color:var(--accent);font:inherit;font-size:.84rem;cursor:pointer;padding:0}
+.tk-add:hover{text-decoration:underline}
+.tk-addrow input{flex:1 1 200px;min-height:36px;padding:4px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font:inherit;font-size:.88rem}
+.tk-addrow .btn{min-height:36px;padding:4px 12px;font-size:.85rem}
+.tk-key{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;font-size:.84rem;margin:14px 0 0}
+.tk-key i{display:inline-grid;place-items:center;width:22px;height:22px;border:1px solid var(--line);border-radius:4px;margin-right:6px;vertical-align:middle;font-style:normal;font-weight:800;color:var(--accent)}
+.tk-key .kx{background:var(--accent-soft)}
+.tk-key .kt{box-shadow:inset 0 0 0 2px var(--accent)}
+.tk-key .kw{background:var(--bg)}
+.tk-grid.narrow{grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+.tk-grid.narrow .tk-lab{grid-column:1/-1;padding:10px 12px 6px;border-top:1px solid var(--line)}
+.tk-grid.narrow .tk-h:first-child,.tk-grid.narrow .tk-mh{border-left:0}
+.tk-grid.narrow .tk-c{min-height:44px;border-top:0;border-bottom:1px solid var(--line)}
+.tk-grid.narrow .tk-c:nth-child(n){border-left:1px solid var(--line)}
+.tk-grid.narrow .tk-tog{min-height:36px}
+@media (max-width:767px){
+  .tk-top{grid-template-columns:1fr;padding:20px 16px}
+  .tk-mrow{grid-template-columns:1fr!important}.tk-mrow span{grid-column:1!important}
+  .tk-ring{width:170px}
+  .tk-mrow{grid-template-columns:88px 1fr;gap:4px 10px}
+  .tk-mrow span{grid-column:2;text-align:left}
+  .tk-dots{gap:5px}.tk-dots i{width:18px;height:18px}
+  .tk-stats{grid-template-columns:1fr 1fr}
+  .tk-ctl .tk-period{order:-1;flex-basis:100%}
+}
+
+@media (max-width:767px){
+  .content{padding:16px 16px 48px}
+  h1{font-size:1.8rem}
+  .crumbs{gap:4px 14px;margin-bottom:16px}
+}
+</style>
+</head>
+<body>
+<div class="content">
+<nav class="crumbs" aria-label="Pages">
+  <a href="https://adamaziz1979.github.io/enterprise-ai-transformation/">← Enterprise AI Transformation</a>
+  <a href="https://academy.claude.com/dashboard" target="_blank" rel="noopener noreferrer">Claude Academy dashboard ↗<span class="sr"> (opens in a new tab)</span></a>
+  <a href="https://miro.com/app/board/uXjVH3pBcGk=/" target="_blank" rel="noopener noreferrer">Miro Roadmap Planning ↗<span class="sr"> (opens in a new tab)</span></a>
+  <button class="tswitch" type="button" role="switch" aria-checked="false" aria-label="Dark mode"><span class="track" aria-hidden="true"><span class="knob">☀</span></span><span class="lbl">Light</span></button>
+</nav>
+<main class="tracker" id="progress">
+<header class="pagehead">
+  <p class="eyebrow">Claude Academy · 7 free Anthropic courses · before CCAR-F preparation</p>
+  <h1>Progress Tracker</h1>
+  <p class="lead">Tick each day you did some course work. Mark lessons done as you finish them. Complete all seven before moving on to CCAR-F preparation. Your ticks save in this browser, on this device.</p>
+</header>
+  <div class="tk-top">
+    <div class="tk-ring">
+      <svg id="tkring" viewBox="0 0 200 200" role="img" aria-label="Overall progress">
+        <circle class="rg-bg" cx="100" cy="100" r="94"/>
+        <circle class="rg-fg rg1" id="tkarc1" cx="100" cy="100" r="94" stroke-dasharray="0 590.62" data-l="590.62"/>
+        <circle class="rg-bg" cx="100" cy="100" r="85"/>
+        <circle class="rg-fg rg2" id="tkarc2" cx="100" cy="100" r="85" stroke-dasharray="0 534.07" data-l="534.07"/>
+        <circle class="rg-bg" cx="100" cy="100" r="76"/>
+        <circle class="rg-fg rg3" id="tkarc3" cx="100" cy="100" r="76" stroke-dasharray="0 477.52" data-l="477.52"/>
+        <circle class="rg-bg" cx="100" cy="100" r="67"/>
+        <circle class="rg-fg rg4" id="tkarc4" cx="100" cy="100" r="67" stroke-dasharray="0 420.97" data-l="420.97"/>
+        <circle class="rg-bg" cx="100" cy="100" r="58"/>
+        <circle class="rg-fg rg5" id="tkarc5" cx="100" cy="100" r="58" stroke-dasharray="0 364.42" data-l="364.42"/>
+        <circle class="rg-bg" cx="100" cy="100" r="49"/>
+        <circle class="rg-fg rg6" id="tkarc6" cx="100" cy="100" r="49" stroke-dasharray="0 307.88" data-l="307.88"/>
+        <circle class="rg-bg" cx="100" cy="100" r="40"/>
+        <circle class="rg-fg rg7" id="tkarc7" cx="100" cy="100" r="40" stroke-dasharray="0 251.33" data-l="251.33"/>
+        <text class="pct" id="tkpct" x="100" y="104" text-anchor="middle" aria-hidden="true">0%</text>
+        <text class="of" x="100" y="118" text-anchor="middle" aria-hidden="true">complete</text>
+      </svg>
+      <p class="tk-hours" id="tkhrs"></p>
+    </div>
+    <div>
+      <div class="tk-bars" id="tkbars"></div>
+      <p class="tk-mkey"><i></i>Lesson done<i class="off"></i>To do</p>
+      <p class="muted tk-note">How it's counted: each course is worth the same share. A course's progress is the lessons and quizzes you've marked done out of its total. Lesson lists are from each course's Claude Academy page (23 Dec 2026). Starting progress is from the Claude Academy group on the Miro Roadmap Planning board, 23 Dec 2026.<span id="tksync"></span></p>
+    </div>
+    <div class="tk-stats" id="tkstats"></div>
+  </div>
+  <div class="tk-ctl">
+    <button class="btn" type="button" id="tkprev">← Prev</button>
+    <p class="tk-period" id="tkper" aria-live="polite"></p>
+    <button class="btn" type="button" id="tknext">Next →</button>
+    <button class="btn" type="button" id="tktoday">Today</button>
+    <div class="seg" id="tkseg" role="group" aria-label="View"><button type="button" id="tkm">Month</button><button type="button" id="tkw">Week</button></div>
+  </div>
+  <div id="tkwrap"><div class="tk-grid" id="tkgrid" aria-label="Days of course work by lesson"></div></div>
+  <p class="tk-key muted"><span><i class="kx" aria-hidden="true">✕</i>Worked</span><span><i class="kt" aria-hidden="true"></i>Today</span><span><i class="kw" aria-hidden="true"></i>Weekend</span><span>Double-click a lesson name to edit it. Clear the name to remove it.</span><span>Arrow keys move between days. Enter or Space ticks.</span></p>
+</main>
+</div>
+<script>
+(function(){
+  // Light / dark switch (starts from the device setting)
+  var root=document.documentElement,sws=document.querySelectorAll('.tswitch'),dm=window.matchMedia('(prefers-color-scheme: dark)');
+  function isDark(){var t=root.getAttribute('data-theme');return t?t==='dark':dm.matches;}
+  function paint(){var d=isDark();sws.forEach(function(b){b.setAttribute('aria-checked',d);b.querySelector('.knob').textContent=d?'☾':'☀';b.querySelector('.lbl').textContent=d?'Dark':'Light';});}
+  sws.forEach(function(b){b.addEventListener('click',function(){root.setAttribute('data-theme',isDark()?'light':'dark');paint();});});
+  if(dm.addEventListener)dm.addEventListener('change',paint);
+  paint();
+
+  // Progress Tracker
+  (function(){
+    var COURSES=[
+{
+"n": 1,
+"t": "Claude 101",
+"plan": "Miro: Completed · 19 to 20 Oct",
+"url": "https://academy.claude.com/courses/claude-101",
+"full": true,
+"m": [
+[
+"c1m1",
+"Orientation"
+],
+[
+"c1m2",
+"Lesson 1: What is Claude?"
+],
+[
+"c1m3",
+"Lesson 2: Start your first conversation"
+],
+[
+"c1m4",
+"Lesson 3: Connect Claude to your apps"
+],
+[
+"c1m5",
+"Lesson 4: Create artifacts with Claude"
+],
+[
+"c1m6",
+"Lesson 5: Reach your goals with projects"
+],
+[
+"c1m7",
+"Lesson 6: Do tasks your way with skills"
+],
+[
+"c1m8",
+"Lesson 7: Getting better results"
+],
+[
+"c1m9",
+"Lesson 8: Use Claude wherever you work"
+],
+[
+"c1m10",
+"Lesson 9: What's next"
+],
+[
+"c1m11",
+"Course quiz"
+]
+]
+},
+{
+"n": 2,
+"t": "AI Fluency: Framework and foundations",
+"plan": "Miro: Completed · 23 Nov to 8 Dec",
+"url": "https://academy.claude.com/courses/ai-fluency-framework-foundations",
+"full": true,
+"m": [
+[
+"c2m1",
+"Introduction to AI Fluency"
+],
+[
+"c2m2",
+"Why do we need AI Fluency?"
+],
+[
+"c2m3",
+"The 4D Framework"
+],
+[
+"c2m4",
+"Generative AI fundamentals"
+],
+[
+"c2m5",
+"Capabilities & limitations"
+],
+[
+"c2m6",
+"A closer look at Delegation"
+],
+[
+"c2m7",
+"Project planning and Delegation"
+],
+[
+"c2m8",
+"A closer look at Description"
+],
+[
+"c2m9",
+"Effective prompting techniques"
+],
+[
+"c2m10",
+"A closer look at Discernment"
+],
+[
+"c2m11",
+"The Description-Discernment loop"
+],
+[
+"c2m12",
+"A closer look at Diligence"
+],
+[
+"c2m13",
+"Conclusion"
+],
+[
+"c2m14",
+"Course quiz"
+]
+]
+},
+{
+"n": 3,
+"t": "Introduction to agent skills",
+"plan": "Miro: Completed · 8 to 17 Dec",
+"url": "https://academy.claude.com/courses/introduction-to-agent-skills",
+"full": true,
+"m": [
+[
+"c3m1",
+"Lesson 1: What are skills?"
+],
+[
+"c3m2",
+"Lesson 2: Creating your first skill"
+],
+[
+"c3m3",
+"Lesson 3: Configuration and multi-file skills"
+],
+[
+"c3m4",
+"Lesson 4: Skills vs. other Claude Code features"
+],
+[
+"c3m5",
+"Lesson 5: Sharing skills"
+],
+[
+"c3m6",
+"Lesson 6: Troubleshooting skills"
+]
+]
+},
+{
+"n": 4,
+"t": "Introduction to subagents",
+"plan": "Miro: Completed · 26 to 28 Oct",
+"url": "https://academy.claude.com/courses/introduction-to-subagents",
+"full": true,
+"m": [
+[
+"c4m1",
+"Lesson 1: What are subagents?"
+],
+[
+"c4m2",
+"Lesson 2: Creating a subagent"
+],
+[
+"c4m3",
+"Lesson 3: Designing effective subagents"
+],
+[
+"c4m4",
+"Lesson 4: Using subagents effectively"
+]
+]
+},
+{
+"n": 5,
+"t": "Building with the Claude API",
+"plan": "Miro: In Progress · planned 4 to 23 Jan",
+"url": "https://academy.claude.com/courses/building-with-the-claude-api",
+"full": true,
+"m": [
+[
+"c5m1",
+"Accessing the API"
+],
+[
+"c5m2",
+"Getting an API key"
+],
+[
+"c5m3",
+"Making a request"
+],
+[
+"c5m4",
+"Multi-Turn conversations"
+],
+[
+"c5m5",
+"System prompts"
+],
+[
+"c5m6",
+"Temperature"
+],
+[
+"c5m7",
+"Response streaming"
+],
+[
+"c5m8",
+"Structured data"
+],
+[
+"c5m9",
+"Quiz on accessing Claude with the API"
+],
+[
+"c5m10",
+"Prompt evaluation"
+],
+[
+"c5m11",
+"A typical eval workflow"
+],
+[
+"c5m12",
+"Generating test datasets"
+],
+[
+"c5m13",
+"Running the eval"
+],
+[
+"c5m14",
+"Model based grading"
+],
+[
+"c5m15",
+"Code based grading"
+],
+[
+"c5m16",
+"Quiz on prompt evaluation"
+],
+[
+"c5m17",
+"Prompt engineering"
+],
+[
+"c5m18",
+"Being clear and direct"
+],
+[
+"c5m19",
+"Being specific"
+],
+[
+"c5m20",
+"Structure with XML tags"
+],
+[
+"c5m21",
+"Providing examples"
+],
+[
+"c5m22",
+"Quiz on prompt engineering techniques"
+],
+[
+"c5m23",
+"Introducing tool use"
+],
+[
+"c5m24",
+"Project overview"
+],
+[
+"c5m25",
+"Tool functions"
+],
+[
+"c5m26",
+"Tool schemas"
+],
+[
+"c5m27",
+"Handling message blocks"
+],
+[
+"c5m28",
+"Sending tool results"
+],
+[
+"c5m29",
+"Multi-turn conversations with tools"
+],
+[
+"c5m30",
+"Implementing multiple turns"
+],
+[
+"c5m31",
+"Using multiple tools"
+],
+[
+"c5m32",
+"Fine grained tool calling"
+],
+[
+"c5m33",
+"The text edit tool"
+],
+[
+"c5m34",
+"The web search tool"
+],
+[
+"c5m35",
+"Quiz on tool use with Claude"
+],
+[
+"c5m36",
+"Introducing Retrieval Augmented Generation"
+],
+[
+"c5m37",
+"Text chunking strategies"
+],
+[
+"c5m38",
+"Text embeddings"
+],
+[
+"c5m39",
+"The full RAG flow"
+],
+[
+"c5m40",
+"Implementing the RAG flow"
+],
+[
+"c5m41",
+"BM25 lexical search"
+],
+[
+"c5m42",
+"A Multi-Index RAG pipeline"
+],
+[
+"c5m43",
+"Extended thinking"
+],
+[
+"c5m44",
+"Image support"
+],
+[
+"c5m45",
+"PDF support"
+],
+[
+"c5m46",
+"Citations"
+],
+[
+"c5m47",
+"Prompt caching"
+],
+[
+"c5m48",
+"Rules of prompt caching"
+],
+[
+"c5m49",
+"Prompt caching in action"
+],
+[
+"c5m50",
+"Code execution and the Files API"
+],
+[
+"c5m51",
+"Quiz on features of Claude"
+],
+[
+"c5m52",
+"Introducing MCP"
+],
+[
+"c5m53",
+"MCP clients"
+],
+[
+"c5m54",
+"Project setup"
+],
+[
+"c5m55",
+"Defining tools with MCP"
+],
+[
+"c5m56",
+"The server inspector"
+],
+[
+"c5m57",
+"Implementing a client"
+],
+[
+"c5m58",
+"Defining resources"
+],
+[
+"c5m59",
+"Accessing resources"
+],
+[
+"c5m60",
+"Defining prompts"
+],
+[
+"c5m61",
+"Prompts in the client"
+],
+[
+"c5m62",
+"Quiz on Model Context Protocol"
+],
+[
+"c5m63",
+"Anthropic apps: Claude Code and computer use"
+],
+[
+"c5m64",
+"Claude Code setup"
+],
+[
+"c5m65",
+"Claude Code in action"
+],
+[
+"c5m66",
+"Adding MCP servers to Claude Code"
+],
+[
+"c5m67",
+"Agents and workflows"
+],
+[
+"c5m68",
+"Parallelization workflows"
+],
+[
+"c5m69",
+"Chaining workflows"
+],
+[
+"c5m70",
+"Routing workflows"
+],
+[
+"c5m71",
+"Agents and tools"
+],
+[
+"c5m72",
+"Environment inspection"
+],
+[
+"c5m73",
+"Workflows vs agents"
+],
+[
+"c5m74",
+"Quiz on Agents and Workflows"
+],
+[
+"c5m75",
+"Final Assessment"
+]
+]
+},
+{
+"n": 6,
+"t": "Claude Code in action",
+"plan": "Miro: planned 21 to 27 Dec",
+"url": "https://academy.claude.com/courses/claude-code-in-action",
+"full": true,
+"m": [
+[
+"c6m1",
+"Lesson 1: Steering long sessions"
+],
+[
+"c6m2",
+"Lesson 2: Writing a CLAUDE.md that Claude actually follows"
+],
+[
+"c6m3",
+"Lesson 3: Verification skills"
+],
+[
+"c6m4",
+"Lesson 4: Permission modes"
+],
+[
+"c6m5",
+"Lesson 5: Hooks"
+],
+[
+"c6m6",
+"Lesson 6: Scheduled tasks and headless"
+],
+[
+"c6m7",
+"Lesson 7: GitHub Actions and Code Review"
+],
+[
+"c6m8",
+"Lesson 8: Trust it: Verifying unsupervised runs"
+],
+[
+"c6m9",
+"Lesson 9: Plugins"
+],
+[
+"c6m10",
+"Course quiz"
+]
+]
+},
+{
+"n": 7,
+"t": "Introduction to Model Context Protocol",
+"plan": "Miro: planned 28 Dec to 3 Jan",
+"url": "https://academy.claude.com/courses/introduction-to-model-context-protocol",
+"full": true,
+"m": [
+[
+"c7m1",
+"Introducing MCP"
+],
+[
+"c7m2",
+"MCP clients"
+],
+[
+"c7m3",
+"Defining tools with MCP"
+],
+[
+"c7m4",
+"The server inspector"
+],
+[
+"c7m5",
+"Implementing a client"
+],
+[
+"c7m6",
+"Defining resources"
+],
+[
+"c7m7",
+"Accessing resources"
+],
+[
+"c7m8",
+"Defining prompts"
+],
+[
+"c7m9",
+"Prompts in the client"
+],
+[
+"c7m10",
+"Final assessment on MCP"
+],
+[
+"c7m11",
+"MCP review"
+]
+]
+}
+];
+    var KEY='claude-academy-progress-v1';
+    var st={ticks:{},done:{"c1m1": true, "c1m2": true, "c1m3": true, "c1m4": true, "c1m5": true, "c1m6": true, "c1m7": true, "c1m8": true, "c1m9": true, "c1m10": true, "c1m11": true, "c2m1": true, "c2m2": true, "c2m3": true, "c2m4": true, "c2m5": true, "c2m6": true, "c2m7": true, "c2m8": true, "c2m9": true, "c2m10": true, "c2m11": true, "c2m12": true, "c2m13": true, "c2m14": true, "c3m1": true, "c3m2": true, "c3m3": true, "c3m4": true, "c3m5": true, "c3m6": true, "c4m1": true, "c4m2": true, "c4m3": true, "c4m4": true},cdone:{"1": true, "2": true, "3": true, "4": true},added:{},closed:{5:true},names:{},removed:{}};
+    try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv)['ticks','done','cdone','added','closed','names','removed'].forEach(function(k){if(sv[k])st[k]=sv[k];});}catch(e){}
+    function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
+    function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+    function btn(cls,txt){var b=el('button',cls,txt);b.type='button';return b;}
+    function p2(n){return (n<10?'0':'')+n;}
+    function key(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());}
+    function addD(d,n){return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);}
+    function monday(d){return addD(d,-((d.getDay()+6)%7));}
+    function isoWeek(d){var t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())),dn=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-dn);
+      return Math.ceil(((t-Date.UTC(t.getUTCFullYear(),0,1))/864e5+1)/7);}
+    var MON=['January','February','March','April','May','June','July','August','September','October','November','December'],
+        DL=['S','M','T','W','T','F','S'],DAYN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+    var now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate()),TK=key(today);
+    var view=null,anchor=today,narrow=false;
+    var grid=document.getElementById('tkgrid'),wrap=document.getElementById('tkwrap'),per=document.getElementById('tkper'),
+        bm=document.getElementById('tkm'),bw=document.getElementById('tkw'),seg=document.getElementById('tkseg'),
+        prev=document.getElementById('tkprev'),next=document.getElementById('tknext');
+
+    function rowsOf(c){
+      var list=c.m.filter(function(a){return !st.removed[a[0]];}).map(function(a){return {id:a[0],name:st.names[a[0]]||a[1],orig:a[1],note:a[2]};}).concat((st.added[c.n]||[]).map(function(a){return {id:a.id,name:a.name,added:true};}));
+      return list.length?list:[{id:'c'+c.n+'g',name:'Course work (lessons not listed yet)',gen:true}];
+    }
+    function removeMod(c,r){
+      if(r.added)st.added[c.n]=(st.added[c.n]||[]).filter(function(a){return a.id!==r.id;});else st.removed[r.id]=true;
+      delete st.ticks[r.id];delete st.done[r.id];delete st.names[r.id];save();render('add'+c.n);
+    }
+    function rename(c,r,v){
+      if(r.added)(st.added[c.n]||[]).forEach(function(a){if(a.id===r.id)a.name=v;});
+      else if(v===r.orig)delete st.names[r.id];else st.names[r.id]=v;
+      save();render('nm'+r.id);
+    }
+    function edit(c,r,lab){
+      var nm=lab.querySelector('.tk-name'),box=el('span','tk-edit'),inp=el('input');inp.type='text';inp.value=r.name;
+      inp.setAttribute('aria-label','Lesson name. Leave blank to remove');
+      var hint=el('span','tk-blank');hint.hidden=true;
+      var rm=btn('tk-tog tk-rm','Remove lesson');rm.setAttribute('aria-label','Remove lesson: '+r.name+' and its ticks');
+      var cn=btn('tk-tog','Cancel');hint.appendChild(rm);hint.appendChild(cn);
+      box.appendChild(inp);box.appendChild(hint);nm.replaceWith(box);
+      var acts=lab.querySelector('.tk-acts');if(acts)acts.hidden=true;
+      var done=false;
+      function blank(){hint.hidden=inp.value.trim()!=='';}
+      function commit(){if(done)return;var v=inp.value.trim();if(!v){blank();return;}done=true;if(v===r.name)render('nm'+r.id);else rename(c,r,v);}
+      inp.addEventListener('input',blank);
+      inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();commit();}if(e.key==='Escape'){done=true;render('nm'+r.id);}});
+      inp.addEventListener('blur',function(){setTimeout(function(){if(!box.contains(document.activeElement))commit();},150);});
+      rm.addEventListener('mousedown',function(e){e.preventDefault();});cn.addEventListener('mousedown',function(e){e.preventDefault();});
+      rm.addEventListener('click',function(){done=true;removeMod(c,r);});
+      cn.addEventListener('click',function(){done=true;render('nm'+r.id);});
+      inp.focus();inp.select();
+    }
+    function days(){
+      var out=[],i;
+      if(view==='week'){var m=monday(anchor);for(i=0;i<7;i++)out.push(addD(m,i));}
+      else{var y=anchor.getFullYear(),mo=anchor.getMonth(),n=new Date(y,mo+1,0).getDate();for(i=1;i<=n;i++)out.push(new Date(y,mo,i));}
+      return out;
+    }
+    function runs(ds,f){var out=[];ds.forEach(function(d){var k=f(d),l=out[out.length-1];if(l&&l.k===k)l.n++;else out.push({k:k,n:1,d:d});});return out;}
+    function short(d){return d.getDate()+' '+MON[d.getMonth()].slice(0,3);}
+
+    function render(focusId){
+      narrow=wrap.clientWidth<600;
+      var tight=narrow||(wrap.clientWidth-240)/31<22;
+      if(!view||(tight&&view==='month'))view=tight?'week':'month';
+      seg.hidden=tight;
+      var ds=days(),N=ds.length;
+      grid.innerHTML='';grid.style.setProperty('--n',N);grid.classList.toggle('narrow',narrow);
+      function hrow(lbl,rs,txt,cls){
+        if(!narrow){var c=el('div','tk-h tk-corner '+cls,lbl);c.setAttribute('aria-hidden','true');grid.appendChild(c);}
+        rs.forEach(function(r){var h=el('div','tk-h '+cls,txt(r));h.style.gridColumn='span '+r.n;h.setAttribute('aria-hidden','true');grid.appendChild(h);});
+      }
+      hrow('Month',runs(ds,function(d){return d.getFullYear()*12+d.getMonth();}),function(r){return r.n<4?MON[r.d.getMonth()].slice(0,3):MON[r.d.getMonth()]+' '+r.d.getFullYear();},'tk-mh');
+      hrow('Week',runs(ds,isoWeek),function(r){return r.n<3?String(isoWeek(r.d)):'Week '+isoWeek(r.d);},'tk-wh');
+      if(!narrow){var dc=el('div','tk-h tk-corner tk-dh','Day');dc.setAttribute('aria-hidden','true');grid.appendChild(dc);}
+      ds.forEach(function(d){var w=d.getDay(),h=el('div','tk-h tk-dh'+(w===0||w===6?' we':'')+(key(d)===TK?' today':''));
+        h.setAttribute('aria-hidden','true');h.appendChild(el('span','dn',String(d.getDate())));h.appendChild(el('span','dl',DL[w]));grid.appendChild(h);});
+      var ri=0;
+      COURSES.forEach(function(c){
+        var open=!st.closed[c.n],ch=el('div','tk-course'),t=btn('tk-ctog');t.setAttribute('aria-expanded',open);t.dataset.fid='ct'+c.n;
+        var ar0=el('span','tk-arrow','▾');ar0.setAttribute('aria-hidden','true');t.appendChild(ar0);t.appendChild(el('b',null,'Course '+c.n+': '+c.t));if(c.plan)t.appendChild(el('span','tk-csum',' · '+c.plan));
+        if(!open){var mods=rowsOf(c).filter(function(r){return !r.gen;});t.appendChild(el('span','tk-csum',c.full?' · '+mods.filter(function(r){return st.done[r.id];}).length+' of '+mods.length+' lessons done':' · hidden'));}
+        t.addEventListener('click',function(){st.closed[c.n]=open;save();render('ct'+c.n);});ch.appendChild(t);
+        var lk=el('a','tk-tog','Open course ↗');lk.href=c.url;lk.target='_blank';lk.rel='noopener noreferrer';lk.style.textDecoration='none';lk.style.display='inline-flex';lk.style.alignItems='center';lk.setAttribute('aria-label','Open '+c.t+' on Claude Academy (new tab)');ch.appendChild(lk);
+        var cd=btn('tk-tog',st.cdone[c.n]?'✓ Course complete':'Mark course complete');cd.setAttribute('aria-pressed',!!st.cdone[c.n]);cd.dataset.fid='cd'+c.n;
+        cd.addEventListener('click',function(){st.cdone[c.n]=!st.cdone[c.n];save();render('cd'+c.n);});ch.appendChild(cd);grid.appendChild(ch);
+        if(open)rowsOf(c).forEach(function(r){
+          var lab=el('div','tk-lab'+(r.gen?' tk-gen':'')),nm=el('span','tk-name',r.name);if(!r.gen){nm.tabIndex=0;nm.dataset.fid='nm'+r.id;nm.title='Double-click to edit or remove';nm.setAttribute('aria-label',r.name+'. Double-click or press Enter to edit or remove');
+            nm.addEventListener('dblclick',function(){edit(c,r,lab);});nm.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key==='F2'){e.preventDefault();edit(c,r,lab);}});}
+          if(r.note){nm.appendChild(el('small',null,'Notes: '+r.note));}lab.appendChild(nm);
+          var acts=el('span','tk-acts');
+          if(!r.gen){var dn=btn('tk-tog',st.done[r.id]?'✓ Done':'Mark done');dn.setAttribute('aria-pressed',!!st.done[r.id]);dn.setAttribute('aria-label','Lesson done: '+r.name);dn.dataset.fid='dn'+r.id;
+            dn.addEventListener('click',function(){st.done[r.id]=!st.done[r.id];save();render('dn'+r.id);});acts.appendChild(dn);}
+          lab.appendChild(acts);grid.appendChild(lab);
+          ds.forEach(function(d,ci){
+            var k=key(d),on=!!(st.ticks[r.id]&&st.ticks[r.id][k]),w=d.getDay();
+            var b=btn('tk-c'+(w===0||w===6?' we':'')+(k===TK?' today':'')+(d>today?' fut':''),on?'✕':'');
+            b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',DAYN[w]+' '+d.getDate()+' '+MON[d.getMonth()]+', '+r.name);
+            b.tabIndex=-1;b.dataset.r=ri;b.dataset.c=ci;b.dataset.k=k;b.dataset.id=r.id;grid.appendChild(b);
+          });
+          ri++;
+        });
+        var ar=el('div','tk-addrow'),ab=btn('tk-add','+ Add a lesson to Course '+c.n);ab.dataset.fid='add'+c.n;
+        ab.addEventListener('click',function(){
+          ar.innerHTML='';var inp=el('input');inp.type='text';inp.setAttribute('aria-label','New lesson name for Course '+c.n);inp.placeholder='Lesson name';
+          var ok=btn('btn','Add'),no=btn('btn','Cancel');
+          function add(){var v=inp.value.trim();if(!v)return inp.focus();
+            st.added[c.n]=(st.added[c.n]||[]).concat({id:'c'+c.n+'x'+Date.now(),name:v});save();render('add'+c.n);}
+          ok.addEventListener('click',add);no.addEventListener('click',function(){render('add'+c.n);});
+          inp.addEventListener('keydown',function(e){if(e.key==='Enter')add();if(e.key==='Escape')render('add'+c.n);});
+          ar.appendChild(inp);ar.appendChild(ok);ar.appendChild(no);inp.focus();
+        });
+        ar.appendChild(ab);if(open)grid.appendChild(ar);
+      });
+      var first=grid.querySelector('.tk-c[data-k="'+TK+'"]')||grid.querySelector('.tk-c');if(first)first.tabIndex=0;
+      per.textContent=view==='week'?'Week '+isoWeek(ds[0])+' · '+short(ds[0])+' to '+short(ds[6])+' '+ds[6].getFullYear():MON[anchor.getMonth()]+' '+anchor.getFullYear();
+      prev.setAttribute('aria-label','Previous '+view);next.setAttribute('aria-label','Next '+view);
+      bm.setAttribute('aria-pressed',view==='month');bw.setAttribute('aria-pressed',view==='week');
+      if(focusId){var f=grid.querySelector('[data-fid="'+focusId+'"]');if(f)f.focus();}
+      stats();
+    }
+
+    var bars=document.getElementById('tkbars');
+    COURSES.forEach(function(c){
+      var b=el('div','tk-mrow'),nm=el('b');nm.appendChild(el('i','dt'+c.n));nm.appendChild(document.createTextNode(c.t));b.appendChild(nm);
+      var t=el('div','tk-dots');t.setAttribute('role','img');b.appendChild(t);b.appendChild(el('span'));bars.appendChild(b);
+    });
+    function stats(){
+      var sum=0,done=0,all=0;
+      COURSES.forEach(function(c,i){
+        var mods=rowsOf(c).filter(function(r){return !r.gen;}),nd=mods.filter(function(r){return st.done[r.id];}).length,f,txt;
+        if(st.cdone[c.n]){f=1;txt='Complete';}
+        else if(c.full){f=nd/mods.length;txt=nd+' of '+mods.length+' lessons';}
+        else{f=0;txt=nd?nd+' module'+(nd>1?'s':'')+' done · list not added yet':'Module list not added yet';}
+        sum+=f;if(c.full){done+=st.cdone[c.n]?mods.length:nd;all+=mods.length;}
+        var b=bars.children[i],pc=Math.round(f*100),t=b.querySelector('.tk-dots'),on=st.cdone[c.n]?mods.length:nd;
+        b.querySelector('span').textContent=txt+' · '+pc+'%';
+        var ar=document.getElementById('tkarc'+(i+1)),L=+ar.dataset.l;ar.setAttribute('stroke-dasharray',(f>0?Math.max(f*L,.01):0)+' '+L);ar.style.opacity=f>0?1:0;
+        t.innerHTML='';if(c.full||st.cdone[c.n])for(var j=0;j<mods.length;j++)t.appendChild(el('i',j<on?'on':null));
+        t.setAttribute('aria-label','Course '+c.n+' ('+c.t+'): '+txt+', '+pc+'%');
+      });
+      var pct=Math.round(sum/COURSES.length*100);
+      document.getElementById('tkpct').textContent=pct+'%';
+      document.getElementById('tkring').setAttribute('aria-label','Overall progress: '+pct+'% complete');
+      var cc=COURSES.filter(function(c){return st.cdone[c.n];}).length;
+      document.getElementById('tkhrs').textContent=cc+' of '+COURSES.length+' courses complete';
+      // days worked
+      var set={};Object.keys(st.ticks).forEach(function(id){Object.keys(st.ticks[id]).forEach(function(k){set[k]=1;});});
+      var ks=Object.keys(set).sort(),mon=TK.slice(0,7),thisMon=ks.filter(function(k){return k.slice(0,7)===mon;}).length;
+      var cur=0,d=set[TK]?today:addD(today,-1);while(set[key(d)]){cur++;d=addD(d,-1);}
+      var best=0,run=0,last=null;ks.forEach(function(k){var p=k.split('-'),dd=new Date(+p[0],+p[1]-1,+p[2]);run=(last&&key(addD(last,1))===k)?run+1:1;if(run>best)best=run;last=dd;});
+      var box=document.getElementById('tkstats');box.innerHTML='';
+      [[ks.length,'Days of course work'],[thisMon,'Days in '+MON[today.getMonth()]],[cur,'Current streak (days)'],[best,'Best streak (days)']].forEach(function(s){
+        var t=el('div','tk-stat');t.appendChild(el('b',null,String(s[0])));t.appendChild(el('span',null,s[1]));box.appendChild(t);});
+    }
+
+    grid.addEventListener('click',function(e){
+      var b=e.target.closest('.tk-c');if(!b)return;
+      var id=b.dataset.id,k=b.dataset.k,on=b.getAttribute('aria-pressed')!=='true';
+      st.ticks[id]=st.ticks[id]||{};if(on)st.ticks[id][k]=1;else{delete st.ticks[id][k];if(!Object.keys(st.ticks[id]).length)delete st.ticks[id];}
+      b.setAttribute('aria-pressed',on);b.textContent=on?'✕':'';
+      grid.querySelectorAll('.tk-c[tabindex="0"]').forEach(function(x){x.tabIndex=-1;});b.tabIndex=0;
+      save();stats();
+    });
+    grid.addEventListener('keydown',function(e){
+      var b=e.target.closest('.tk-c');if(!b)return;
+      var r=+b.dataset.r,c=+b.dataset.c,N=days().length;
+      var mv={ArrowRight:[0,1],ArrowLeft:[0,-1],ArrowDown:[1,0],ArrowUp:[-1,0]}[e.key];
+      if(e.key==='Home')mv=[0,-c];if(e.key==='End')mv=[0,N-1-c];
+      if(!mv)return;e.preventDefault();
+      var t=grid.querySelector('.tk-c[data-r="'+(r+mv[0])+'"][data-c="'+Math.max(0,Math.min(N-1,c+mv[1]))+'"]');
+      if(t){b.tabIndex=-1;t.tabIndex=0;t.focus();}
+    });
+    prev.addEventListener('click',function(){anchor=view==='week'?addD(anchor,-7):new Date(anchor.getFullYear(),anchor.getMonth()-1,1);render();});
+    next.addEventListener('click',function(){anchor=view==='week'?addD(anchor,7):new Date(anchor.getFullYear(),anchor.getMonth()+1,1);render();});
+    document.getElementById('tktoday').addEventListener('click',function(){anchor=today;render();});
+    bm.addEventListener('click',function(){if(view==='week'&&monday(anchor).getMonth()!==anchor.getMonth())anchor=monday(anchor);view='month';render();});
+    bw.addEventListener('click',function(){if(view==='month'&&!(today.getMonth()===anchor.getMonth()&&today.getFullYear()===anchor.getFullYear()))anchor=new Date(anchor.getFullYear(),anchor.getMonth(),1);else if(view==='month')anchor=today;view='week';render();});
+    var lastTight=null;window.addEventListener('resize',function(){var t=(wrap.clientWidth-240)/31<22;if((wrap.clientWidth<600)!==narrow||t!==lastTight){lastTight=t;render();}});
+    render();
+  })();
+
+})();
+</script>
+</body>
+</html>
