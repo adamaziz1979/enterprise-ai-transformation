@@ -155,6 +155,48 @@ h1{font-size:2.3rem;line-height:1.15;margin:0 0 12px}
   .tk-ctl .tk-period{order:-1;flex-basis:100%}
 }
 
+/* Course timeline (weekly Gantt) */
+.gt{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px 28px 22px;margin-top:20px}
+.gt h2{font-size:1.25rem;margin:0 0 4px}
+.gt-sub{margin:0 0 18px;font-size:.92rem}
+.gt-chart{--lab:270px;position:relative;margin-bottom:26px}
+.gt-row{display:grid;grid-template-columns:var(--lab) 1fr;align-items:center;min-height:52px;border-top:1px solid var(--line)}
+.gt-row.gt-hd{min-height:26px;border-top:0;font-size:.74rem;color:var(--muted)}
+.gt-row.gt-hd+.gt-row.gt-hd{border-bottom:1px solid var(--line)}
+.gt-lab{padding:8px 16px 8px 0;font-size:.88rem;line-height:1.3;min-width:0}
+.gt-lab b{display:flex;align-items:center;gap:8px}
+.gt-lab b i{width:10px;height:10px;border-radius:50%;flex:none}
+.gt-lab small{display:block;color:var(--muted);font-size:.78rem;margin:3px 0 0 18px}
+.gt-hd .gt-lab{font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:.7rem;padding:4px 0}
+.gt-trk{position:relative;height:100%;min-height:inherit;background-image:linear-gradient(to right,var(--line) 1px,transparent 1px);background-size:calc(100% / var(--w)) 100%}
+.gt-hd .gt-trk{background:none}
+.gt-wk,.gt-mo{position:absolute;top:0;bottom:0;display:flex;align-items:center;padding-left:4px;white-space:nowrap;overflow:hidden}
+.gt-mo{font-weight:700;color:var(--text);border-left:1px solid var(--line)}
+.gt-bar{position:absolute;top:50%;height:22px;margin-top:-11px;border-radius:6px;min-width:6px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14)}
+.gt-bar.plan{background:transparent!important;box-shadow:none;border:2px dashed var(--muted)}
+.gt-bar.prog-end{border-top-right-radius:0;border-bottom-right-radius:0}
+.gt-none{position:absolute;left:8px;top:50%;transform:translateY(-50%);font-size:.78rem;color:var(--muted);font-style:italic}
+.gt-today{position:absolute;top:0;bottom:0;width:0;border-left:2px solid var(--accent);pointer-events:none;z-index:1}
+.gt-today span{position:absolute;bottom:-24px;left:0;transform:translateX(-50%);font-size:.7rem;font-weight:700;color:var(--card);background:var(--accent);border-radius:999px;padding:0 6px;white-space:nowrap}
+.gt-key{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;font-size:.84rem;margin:16px 0 0}
+.gt-key i{display:inline-block;width:26px;height:12px;border-radius:4px;margin-right:7px;vertical-align:-1px}
+.gt-key .kd{background:var(--accent)}
+.gt-key .kp{background:linear-gradient(to right,var(--accent) 55%,transparent 55%);border:2px dashed var(--muted);border-left:0}
+.gt-key .kl{border:2px dashed var(--muted)}
+.gt-key .kt{width:2px;height:16px;background:var(--accent);border-radius:0;vertical-align:-3px}
+@media (max-width:767px){
+  .gt{padding:18px 14px}
+  .gt-chart{--lab:0px}
+  .gt-row{grid-template-columns:1fr;min-height:0;padding-bottom:8px}
+  .gt-row.gt-hd{padding-bottom:0}
+  .gt-row.gt-hd .gt-lab{display:none}
+  .gt-trk{min-height:30px}
+  .gt-hd .gt-trk{min-height:22px}
+  .gt-lab{padding:10px 0 6px;position:relative;z-index:2;background:var(--card)}
+  .gt-lab small{margin-left:18px}
+  .gt-wk{font-size:.66rem;padding-left:2px}
+}
+
 @media (max-width:767px){
   .content{padding:16px 16px 48px}
   h1{font-size:1.8rem}
@@ -200,6 +242,13 @@ h1{font-size:2.3rem;line-height:1.15;margin:0 0 12px}
     </div>
     <div class="tk-stats" id="tkstats"></div>
   </div>
+  <section class="gt" aria-labelledby="gth">
+    <h2 id="gth">Course timeline</h2>
+    <p class="muted gt-sub">Each course from start to finish, by week. Weeks start on Monday.</p>
+    <div class="gt-chart" id="gtchart"></div>
+    <p class="gt-key muted"><span><i class="kd" aria-hidden="true"></i>Done</span><span><i class="kp" aria-hidden="true"></i>In progress (dashed: still planned)</span><span><i class="kl" aria-hidden="true"></i>Planned</span><span><i class="kt" aria-hidden="true"></i>Today</span></p>
+    <p class="muted tk-note" id="gtsrc"></p>
+  </section>
   <div class="tk-ctl">
     <button class="btn" type="button" id="tkprev">← Prev</button>
     <p class="tk-period" id="tkper" aria-live="polite"></p>
@@ -270,7 +319,7 @@ h1{font-size:2.3rem;line-height:1.15;margin:0 0 12px}
         ["c5m2", "Module 2: Construct Your Strategic Executive Narrative"]]}];
     var KEY='eat-progress-v1';
     var st={ticks:{},done:{c1m1:true,c1m2:true,c1m3:true,c1m4:true},cdone:{},added:{},closed:{},names:{},removed:{}};
-    try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv)['ticks','done','cdone','added','closed','names','removed'].forEach(function(k){if(sv[k])st[k]=sv[k];});}catch(e){}
+    try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv)['ticks','done','cdone','cdate','added','closed','names','removed'].forEach(function(k){if(sv[k])st[k]=sv[k];});}catch(e){}
     function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
     function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
     function btn(cls,txt){var b=el('button',cls,txt);b.type='button';return b;}
@@ -352,7 +401,7 @@ h1{font-size:2.3rem;line-height:1.15;margin:0 0 12px}
         if(!open){var mods=rowsOf(c).filter(function(r){return !r.gen;});t.appendChild(el('span','tk-csum',c.full?' · '+mods.filter(function(r){return st.done[r.id];}).length+' of '+mods.length+' modules done':' · hidden'));}
         t.addEventListener('click',function(){st.closed[c.n]=open;save();render('ct'+c.n);});ch.appendChild(t);
         var cd=btn('tk-tog',st.cdone[c.n]?'✓ Course complete':'Mark course complete');cd.setAttribute('aria-pressed',!!st.cdone[c.n]);cd.dataset.fid='cd'+c.n;
-        cd.addEventListener('click',function(){st.cdone[c.n]=!st.cdone[c.n];save();render('cd'+c.n);});ch.appendChild(cd);grid.appendChild(ch);
+        cd.addEventListener('click',function(){st.cdone[c.n]=!st.cdone[c.n];st.cdate=st.cdate||{};if(st.cdone[c.n])st.cdate[c.n]=TK;else delete st.cdate[c.n];save();render('cd'+c.n);});ch.appendChild(cd);grid.appendChild(ch);
         if(open)rowsOf(c).forEach(function(r){
           var lab=el('div','tk-lab'+(r.gen?' tk-gen':'')),nm=el('span','tk-name',r.name);if(!r.gen){nm.tabIndex=0;nm.dataset.fid='nm'+r.id;nm.title='Double-click to edit or remove';nm.setAttribute('aria-label',r.name+'. Double-click or press Enter to edit or remove');
             nm.addEventListener('dblclick',function(){edit(c,r,lab);});nm.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key==='F2'){e.preventDefault();edit(c,r,lab);}});}
@@ -421,7 +470,87 @@ h1{font-size:2.3rem;line-height:1.15;margin:0 0 12px}
       var box=document.getElementById('tkstats');box.innerHTML='';
       [[ks.length,'Days of course work'],[thisMon,'Days in '+MON[today.getMonth()]],[cur,'Current streak (days)'],[best,'Best streak (days)']].forEach(function(s){
         var t=el('div','tk-stat');t.appendChild(el('b',null,String(s[0])));t.appendChild(el('span',null,s[1]));box.appendChild(t);});
+      gantt();
     }
+
+    var UNIT='modules';
+    var GT={1:{s:'2026-12-04'}};
+    var GTSRC="Dates: Course 1 started 4 Dec 2026, the date of your first OneNote course notes (Ernie's notes store). Courses 2 to 5 have no dates yet. From here the chart fills itself in: a course starts on the first day you tick, and finishes on the day you press Mark course complete.";
+
+    // Course timeline (weekly Gantt): GT holds known dates; ticks, done marks and completion dates fill the rest
+    function pk(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2]);}
+    function dfmt(a,b){
+      var A=a.getDate()+' '+MON[a.getMonth()].slice(0,3),B=b.getDate()+' '+MON[b.getMonth()].slice(0,3);
+      if(a.getFullYear()!==b.getFullYear())return A+' '+a.getFullYear()+' to '+B+' '+b.getFullYear();
+      if(key(a)===key(b))return A;
+      return (a.getMonth()===b.getMonth()?String(a.getDate()):A)+' to '+B;
+    }
+    function span(a,b){var n=Math.round((b-a)/864e5)+1;return n<14?n+' day'+(n>1?'s':''):Math.round(n/7)+' weeks';}
+    function gantt(){
+      var box=document.getElementById('gtchart');if(!box)return;
+      var rows=COURSES.map(function(c){
+        var g=GT[c.n]||{},mods=rowsOf(c).filter(function(r){return !r.gen;}),
+            nd=mods.filter(function(r){return st.done[r.id];}).length,tk=[];
+        rowsOf(c).forEach(function(r){if(st.ticks[r.id])tk=tk.concat(Object.keys(st.ticks[r.id]));});tk.sort();
+        var s=g.s?pk(g.s):(tk.length?pk(tk[0]):null),e=null,stt;
+        if(st.cdone[c.n]){stt='done';e=st.cdate&&st.cdate[c.n]?pk(st.cdate[c.n]):(g.e?pk(g.e):(tk.length?pk(tk[tk.length-1]):null));}
+        else if(nd||tk.length){stt='prog';e=g.e?pk(g.e):null;}
+        else if(g.st){stt=g.st;e=g.e?pk(g.e):null;}
+        else if(s){stt='plan';e=g.e?pk(g.e):null;}
+        else stt='none';
+        if(tk.length&&s&&pk(tk[0])<s&&!g.s)s=pk(tk[0]);
+        return {c:c,s:s,e:e,st:stt,nd:nd,nm:mods.length};
+      });
+      var lo=null,hi=today;
+      rows.forEach(function(r){if(r.s&&(!lo||r.s<lo))lo=r.s;if(r.e&&r.e>hi)hi=r.e;});
+      if(!lo)lo=today;
+      var w0=monday(lo),W=Math.max(6,Math.round((monday(hi)-w0)/6048e5)+2),T0=+w0,TS=W*6048e5;
+      function x(d){return Math.max(0,Math.min(100,(d-T0)/TS*100));}
+      box.innerHTML='';box.style.setProperty('--w',W);
+      // month and week header rows
+      var hm=el('div','gt-row gt-hd'),hml=el('div','gt-lab','Month'),hmt=el('div','gt-trk'),
+          hw=el('div','gt-row gt-hd'),hwl=el('div','gt-lab',W>10?'Week starting':'Week of'),hwt=el('div','gt-trk');
+      hm.setAttribute('aria-hidden','true');hw.setAttribute('aria-hidden','true');
+      var prevM=-1;
+      for(var i=0;i<W;i++){
+        var d=addD(w0,i*7),wk=el('span','gt-wk',narrowGt()||W>10?String(d.getDate()):d.getDate()+' '+MON[d.getMonth()].slice(0,3));
+        wk.style.left=(i/W*100)+'%';wk.style.width=(100/W)+'%';hwt.appendChild(wk);
+        var m=d.getFullYear()*12+d.getMonth();
+        if(m!==prevM){var j=i;while(j<W&&addD(w0,j*7).getFullYear()*12+addD(w0,j*7).getMonth()===m)j++;
+          var n=j-i,mo=el('span','gt-mo',(n<2||narrowGt())?MON[d.getMonth()].slice(0,3):MON[d.getMonth()]+(n>3||d.getMonth()===0?' '+d.getFullYear():''));
+          mo.style.left=(i/W*100)+'%';mo.style.width=(n/W*100)+'%';hmt.appendChild(mo);prevM=m;}
+      }
+      hm.appendChild(hml);hm.appendChild(hmt);hw.appendChild(hwl);hw.appendChild(hwt);box.appendChild(hm);box.appendChild(hw);
+      var STN={done:'Done',prog:'In progress',plan:'Planned',none:'Not started'};
+      rows.forEach(function(r){
+        var c=r.c,row=el('div','gt-row'),lab=el('div','gt-lab'),b=el('b'),trk=el('div','gt-trk'),info=[];
+        b.appendChild(el('i','dt'+c.n));b.appendChild(document.createTextNode('Course '+c.n+': '+c.t));lab.appendChild(b);
+        var shown=r.st==='prog'&&!r.e?today:r.e;
+        if(r.s)info.push(r.st==='prog'&&!r.e?dfmt(r.s,r.s)+' to now':dfmt(r.s,shown||r.s));
+        info.push(STN[r.st]+(r.st==='prog'&&c.full?', '+r.nd+' of '+r.nm+' '+UNIT:''));
+        if(r.st==='plan'&&r.e&&r.e<today)info.push('dates passed, not marked done');
+        if(r.s&&r.st==='done'&&r.e)info.push(span(r.s,r.e));
+        if(r.s&&r.st==='prog'&&r.s<=today)info.push(span(r.s,today)+' so far');
+        lab.appendChild(el('small',null,info.join(' · ')));
+        trk.setAttribute('aria-hidden','true');
+        var end1=function(d){return addD(d,1);};
+        if(!r.s){trk.appendChild(el('span','gt-none',r.st==='none'?'Not started':'Start not recorded'));}
+        else if(r.st==='done'||r.st==='plan'){
+          var bar=el('span','gt-bar '+r.st+' dt'+c.n),e1=end1(r.e||r.s);bar.style.left=x(r.s)+'%';bar.style.width=(x(e1)-x(r.s))+'%';
+          bar.title='Course '+c.n+': '+info.join(' · ');trk.appendChild(bar);
+        } else {
+          var cut=r.s<=today?end1(today):r.s,fin=r.e?end1(r.e):cut;
+          if(r.s<=today){var a=el('span','gt-bar dt'+c.n+(fin>cut?' prog-end':''));a.style.left=x(r.s)+'%';a.style.width=(x(cut)-x(r.s))+'%';a.title='Course '+c.n+': '+info.join(' · ');trk.appendChild(a);}
+          if(fin>cut){var p=el('span','gt-bar plan');p.style.left=x(cut)+'%';p.style.width=(x(fin)-x(cut))+'%';p.title='Course '+c.n+': planned to '+dfmt(r.e,r.e);trk.appendChild(p);}
+        }
+        row.appendChild(lab);row.appendChild(trk);box.appendChild(row);
+      });
+      var tl=el('div','gt-today'),tx=(today-T0+432e5)/TS;tl.style.left='calc(var(--lab) + (100% - var(--lab)) * '+tx.toFixed(4)+')';
+      tl.appendChild(el('span',null,'Today'));tl.setAttribute('aria-hidden','true');box.appendChild(tl);
+      document.getElementById('gtsrc').textContent=GTSRC;
+    }
+    function narrowGt(){return window.matchMedia('(max-width:767px)').matches;}
+    var gtMq=window.matchMedia('(max-width:767px)');if(gtMq.addEventListener)gtMq.addEventListener('change',gantt);
 
     grid.addEventListener('click',function(e){
       var b=e.target.closest('.tk-c');if(!b)return;
